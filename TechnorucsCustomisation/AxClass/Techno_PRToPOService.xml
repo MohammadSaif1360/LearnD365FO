@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PRToPOService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/*
+-----------------------------------------------------------------------
+Class  : Techno_PRToPOService
+Purpose: Service class for converting PR lines to PO(s)
+-----------------------------------------------------------------------
+*/
+public final class Techno_PRToPOService
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>createPOFromSelectedLines</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Creates PO(s) from selected PR lines using release strategies.
+    /// </summary>
+    /// <param name="_selectedLines">
+    /// List of PurchReqLine records
+    /// </param>
+    public void createPOFromSelectedLines(List _selectedLines)
+    {
+        PurchReqLine purchReqLine;
+        Map          releaseStrategies = new Map(Types::Container, Types::Class);
+        ListEnumerator le = _selectedLines.getEnumerator();
+
+        while (le.moveNext())
+        {
+            purchReqLine = le.current();
+
+            purchReqLine.selectForUpdate(true);
+            purchReqLine.IsPurchaseOrderGenerationManual = true;
+            purchReqLine.update();
+
+            RequisitionReleaseStrategy::pushRequisitionLineToReleaseStartegy(
+                purchReqLine,
+                releaseStrategies);
+        }
+
+        if (releaseStrategies.elements() > 0)
+        {
+            this.runReleaseStrategies(releaseStrategies, false);
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>runReleaseStrategies</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Executes release strategies to create PO(s)
+    /// </summary>
+    public void runReleaseStrategies(Map _releaseStrategies, boolean _runInAutomode)
+    {
+        MapEnumerator enumerator = _releaseStrategies.getEnumerator();
+
+        while (enumerator.moveNext())
+        {
+            RequisitionReleaseStrategy releaseStrategy = enumerator.currentValue();
+
+            if (conLen(releaseStrategy.parmPurchReqLineRecIdContainer()) > 0)
+            {
+                releaseStrategy.parmIsRunningInAutoMode(_runInAutomode);
+                releaseStrategy.runOperation();
+            }
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

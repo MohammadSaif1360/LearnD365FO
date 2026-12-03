@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PRLineAutoApproveBatch</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+class Techno_PRLineAutoApproveBatch extends RunBaseBatch
+{
+    DialogField dlgStatus;
+    DialogField dlgAction;
+
+    PurchReqRequisitionStatus selectedStatus;
+    PurchReqRequisitionStatus targetStatus;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>dialog</Name>
+				<Source><![CDATA[
+    public Object dialog()
+    {
+        Dialog dialog = super();
+        dialog.caption("Update PR Line Status");
+
+        dlgStatus = dialog.addField(
+            enumStr(PurchReqRequisitionStatus),
+            "Select Current Status");
+
+        dlgAction = dialog.addField(
+            enumStr(PurchReqRequisitionStatus),
+            "Change To Status");
+
+        return dialog;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>getFromDialog</Name>
+				<Source><![CDATA[
+    public boolean getFromDialog()
+    {
+        selectedStatus = dlgStatus.value();
+        targetStatus   = dlgAction.value();
+
+        return super();
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>run</Name>
+				<Source><![CDATA[
+    public void run()
+    {
+        PurchReqTable purchReqTable;
+        PurchReqLine  purchReqLine;
+        int updatedCount = 0;
+
+        if (selectedStatus == targetStatus)
+        {
+            info(strFmt("Selected status and change-to status are same (%1). No changes required.",
+                enum2Str(selectedStatus)));
+            return;
+        }
+
+        ttsBegin;
+
+        while select forUpdate purchReqTable
+            where purchReqTable.RequisitionStatus == selectedStatus
+        {
+            // Update Header
+            purchReqTable.RequisitionStatus = targetStatus;
+            purchReqTable.update();
+
+            // Update Lines (Correct Relation)
+            while select forUpdate purchReqLine
+                where purchReqLine.PurchReqTable == purchReqTable.RecId
+            {
+                purchReqLine.RequisitionStatus = targetStatus;
+                purchReqLine.update();
+            }
+
+            updatedCount++;
+        }
+
+        ttsCommit;
+
+        if (updatedCount == 0)
+        {
+            warning(strFmt("No Purchase Requisitions found in %1 state.",
+                enum2Str(selectedStatus)));
+        }
+        else
+        {
+            info(strFmt("%1 Purchase Requisitions updated from %2 to %3.",
+                updatedCount,
+                enum2Str(selectedStatus),
+                enum2Str(targetStatus)));
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    public static void main(Args _args)
+    {
+        Techno_PRLineAutoApproveBatch batch =
+            new Techno_PRLineAutoApproveBatch();
+
+        if (batch.prompt())
+        {
+            batch.run();
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

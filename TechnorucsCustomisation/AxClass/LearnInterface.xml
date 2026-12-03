@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>LearnInterface</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+interface LearnInterface
+{
+    
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>show</Name>
+				<Source><![CDATA[
+    public abstract void show()
+    {
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>draw</Name>
+				<Source><![CDATA[
+    void draw()
+    {
+
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

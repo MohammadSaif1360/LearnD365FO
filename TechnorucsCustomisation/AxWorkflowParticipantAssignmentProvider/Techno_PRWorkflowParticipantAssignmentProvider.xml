@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxWorkflowParticipantAssignmentProvider xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V2">
+	<Name xmlns="">Techno_PRWorkflowParticipantAssignmentProvider</Name>
+	<AvailableForAllWorkflowTemplates xmlns="">No</AvailableForAllWorkflowTemplates>
+	<HelpText xmlns="">@Technorucs:Techno_287</HelpText>
+	<Label xmlns="">@Technorucs:Techno_287</Label>
+	<ProviderClass xmlns="">Techno_PR_WorkflowProviderParticipants</ProviderClass>
+	<WorkflowTemplates xmlns="">
+		<AxWorkflowTemplateReference>
+			<Name>PurchReqLineReview</Name>
+		</AxWorkflowTemplateReference>
+		<AxWorkflowTemplateReference>
+			<Name>PurchReqReview</Name>
+		</AxWorkflowTemplateReference>
+	</WorkflowTemplates>
+</AxWorkflowParticipantAssignmentProvider>

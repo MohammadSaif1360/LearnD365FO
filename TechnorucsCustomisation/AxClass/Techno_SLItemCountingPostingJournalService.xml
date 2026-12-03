@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLItemCountingPostingJournalService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// service class for the batch job for posting the journal accordingly
+/// </summary>
+class Techno_SLItemCountingPostingJournalService extends SysOperationServiceBase
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>postingJournal</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// method called for posting the journal when batch job runs
+    /// </summary>
+    /// <param name = "journalContract"></param>
+    public void postingJournal(Techno_SLItemCountingPostingJournalContract journalContract)
+    {
+        Techno_SLItemCountingPostingHeader header;
+
+        select firstonly forupdate header
+            where header.RecId == journalContract.parmStagingRecId();
+
+        if(header.JournalId)
+        {
+            changecompany(header.LegalEntityID)
+            {
+                //    if(this.journalUpdate(header))
+                //{
+                //    JournalCheckPost  journalPost;
+                //    InventJournalTable inventJournalTable = InventJournalTable::find(header.JournalId);
+                    try
+                    {
+                        ttsbegin;
+                        this.journalUpdate(header);
+
+                        JournalCheckPost  journalPost;
+                        InventJournalTable inventJournalTable = InventJournalTable::find(header.JournalId);
+
+                        journalPost = InventJournalCheckPost::newPostJournal(inventJournalTable);
+                        journalPost.runOperation();
+                        ttscommit;
+
+                        inventJournalTable.reread();
+
+                        //Posts the attachment from staging table to its corresponding journal  
+                        DocuRef docuref;
+                        select firstonly docuref
+                            where docuref.RefCompanyId == 'dat'
+                            && docuref.RefTableId == header.TableId
+                            && docuref.RefRecId == header.RecId;
+
+                            docuref.RefCompanyId = inventJournalTable.DataAreaId;
+                        DocuRef::createFromDocuRef(docuref,inventJournalTable.RecId, inventJournalTable.TableId);
+
+                        if(inventJournalTable.Posted == NoYes::Yes)
+                        {
+                            ttsbegin;
+                            header.Status = Techno_ProcessStatus::Processed;
+                            header.ErrorCode = Techno_ErrorCode::Success;
+                            header.Message = '@Technorucs:Techno376';
+                            header.update();
+                            ttscommit;
+                        }
+                    }
+                    catch (Exception::Error)
+                    {
+                        SysInfologEnumerator enumerator;
+                        SysInfologMessageStruct msgStruct;
+                        Exception exception;
+                        str errorStr;
+                        Counter i=  0;
+                        ++i;
+
+                        enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+                        while (enumerator.moveNext())
+                        {
+                            msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                            exception = enumerator.currentException();
+                            errorStr += msgStruct.message();
+                        }
+
+                        ttsbegin;
+                        header.Status  = Techno_ProcessStatus::Failed;
+                        header.ErrorCode = Techno_ErrorCode::Failure;
+                        header.Message = errorStr;
+                        header.update();
+                        ttscommit;
+                    }
+                    catch (Exception::CLRError)
+                    {
+                        System.Exception netExcepn;
+                        netExcepn = CLRInterop::getLastException();
+                        ttsbegin;
+                        header.Status  = Techno_ProcessStatus::Failed;
+                        header.ErrorCode = Techno_ErrorCode::Failure;
+                        header.Message = netExcepn.ToString();
+                        header.update();
+                        ttscommit;
+                    }
+                    catch
+                    {
+                        ttsbegin;
+                        header.Status  = Techno_ProcessStatus::Failed;
+                        header.ErrorCode = Techno_ErrorCode::Failure;
+                        header.Message = "@Technorucs:Techno121";
+                        header.update();
+                        ttscommit;
+                    }
+                //}
+                this.sendItemCountingOutbound(header);
+            }
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>sendItemCountingOutbound</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Controller class called to send the outbound callback
+    /// </summary>
+    /// <param name = "_header"></param>
+    private void sendItemCountingOutbound(Techno_SLItemCountingPostingHeader _header)
+    {
+        Techno_SLItemCountingPostingOutboundPostingController controller =
+        new Techno_SLItemCountingPostingOutboundPostingController();
+
+        Techno_SLItemCountingPostingJournalContract contract =
+        controller.getDataContractObject() as Techno_SLItemCountingPostingJournalContract;
+
+        contract.parmStagingRecId(_header.RecId);
+        controller.parmShowDialog(false);
+        controller.parmExecutionMode(SysOperationExecutionMode::ReliableAsynchronous);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>journalUpdate</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Updates or deletes the journal lines accordingly
+    /// </summary>
+    /// <param name = "header"></param>
+    /// <returns></returns>
+    public boolean journalUpdate(Techno_SLItemCountingPostingHeader header)
+    {
+        InventJournalTable                  inventJournalTable;
+        InventJournalTrans                  inventJournalTrans;
+        Techno_SLItemCountingPostingLines   lines;
+        InventJournalTrans                  inventJournalTransCreate;
+        InventDim                           inventDim;
+
+        inventJournalTable = InventJournalTable::find(header.JournalId);
+
+        if(inventJournalTable.JournalId && inventJournalTable.Posted == NoYes::No)
+        {
+            update_recordset inventJournalTrans
+                setting Counted = lines.Qty,
+                Qty = (lines.Qty - inventJournalTrans.InventOnHand),
+                DefaultDimension = lines.DefaultDimension
+                where inventJournalTrans.JournalId == inventJournalTable.JournalId
+                join lines
+                where inventJournalTrans.InventTransId == lines.InventTransId
+                && lines.IncludeInJournal == NoYes::Yes
+                && lines.TransactionID == header.TransactionID;
+
+            delete_from inventJournalTrans
+                where inventJournalTrans.JournalId == inventJournalTable.JournalId
+                exists join lines
+                where inventJournalTrans.InventTransId == lines.InventTransId
+                && lines.IncludeInJournal == NoYes::No
+                && lines.TransactionID == header.TransactionID;
+
+            this.insertJournalLines(header);
+        }
+        return true;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>insertJournalLines</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Insert the journal lines accordingly
+    /// </summary>
+    /// <param name = "header"></param>
+    public void insertJournalLines(Techno_SLItemCountingPostingHeader header)
+    {
+        InventJournalTable                  inventJournalTable;
+        InventJournalTrans                  inventJournalTrans;
+        Techno_SLItemCountingPostingLines   lines;
+        InventJournalTrans                  inventJournalTransCreate;
+        InventDim                           inventDim;
+
+        select firstonly forupdate inventJournalTable
+           where inventJournalTable.JournalId == header.JournalId;
+
+        JournalTableData journalTableData    = JournalTableData::newTable(inventJournalTable);
+
+        ttsbegin;
+        while select lines
+                where lines.TransactionID == header.TransactionID
+                && lines.IncludeInJournal == NoYes::Yes 
+                notexists join inventJournalTrans
+                where inventJournalTrans.InventTransId == lines.InventTransId
+                && inventJournalTrans.JournalId == header.JournalId
+        {
+            inventJournalTrans.clear();
+            inventJournalTrans.initValue();
+            inventJournalTrans.initFromInventJournalTable(inventJournalTable);
+            inventJournalTrans.ItemId = lines.ItemId;
+            inventJournalTrans.initFromInventTable(inventJournalTrans.inventTable());
+
+            inventDim.clear();
+            inventDim.InventSiteId = header.InventSiteId;
+            inventDim.InventLocationId = header.InventLocationId;
+            inventDim.wMSLocationId = lines.wMSLocationId;
+            inventDim = InventDim::findOrCreate(inventDim);
+
+            inventJournalTrans.InventDimId = inventDim.inventDimId;
+            inventJournalTrans.Counted = lines.Qty;
+            inventJournalTrans.Qty     = (lines.Qty - inventJournalTrans.InventOnHand);
+            inventJournalTrans.DefaultDimension = lines.DefaultDimension;
+
+            if (inventJournalTrans.validateWrite())
+            {
+                JournalTransData        journalTransData;
+                journalTransData    = journalTableData.journalStatic().newJournalTransData(inventJournalTrans,journalTableData);
+                if (journalTableData.journalVoucherNum() && journalTableData.journalTable().VoucherDraw ==JournalVoucherDraw::Entering)
+                {
+                    journalTransData.initVoucher('',false,false);
+                }
+                inventJournalTrans.Voucher = journalTransData.journalTrans().Voucher;
+
+                inventJournalTrans.insert();
+            }
+            else
+            {
+                SysInfologEnumerator    enumerator;
+                SysInfologMessageStruct msgStruct;
+                str                     validationErrors;
+                Counter i=  0;
+                ++i;
+
+                enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+                while (enumerator.moveNext())
+                {
+                    msgStruct        = new SysInfologMessageStruct(enumerator.currentMessage());
+                    validationErrors += msgStruct.message() + ' ';
+                }
+
+                throw error(strFmt("@Technorucs:Techno448",
+                                    lines.ItemId,
+                                    validationErrors));
+            }
+        }
+        journalTableData.initTotal();
+        journalTableData.journalTable().doUpdate();
+        ttscommit;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

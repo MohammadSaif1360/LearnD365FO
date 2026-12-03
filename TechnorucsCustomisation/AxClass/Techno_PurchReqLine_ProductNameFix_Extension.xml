@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PurchReqLine_ProductNameFix_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+[ExtensionOf(tableStr(PurchReqLine))]
+final class Techno_PurchReqLine_ProductNameFix_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>editItemName</Name>
+				<Source><![CDATA[
+    public edit ItemNameDisplay editItemName(boolean set, ItemNameDisplay _productName)
+    {
+        ItemNameDisplay result;
+
+        // 1️⃣ Always call base method inside try/catch for safety
+        try
+        {
+            result = next editItemName(set, _productName);
+        }
+        catch (Exception::Error)
+        {
+            warning("Base editItemName failed. Returning original product name.");
+            return _productName;
+        }
+
+        // 2️⃣ SAFETY: Do NOT modify if ItemId exists (Item-based line)
+        try
+        {
+            if (this.ItemId)
+            {
+                return result;   // Standard item logic must remain untouched
+            }
+        }
+        catch (Exception::Error)
+        {
+            // If ItemId check fails, just return original result safely
+            return result;
+        }
+
+        // 3️⃣ SAFETY: If no product name, just return
+        if (!result)
+        {
+            return result;
+        }
+
+        // 4️⃣ Try to detect if result is actually an ItemId and convert it to ItemName
+        try
+        {
+            InventTable inventTable = InventTable::find(result, false);
+
+            if (inventTable && inventTable.RecId)
+            {
+                // Convert ItemId → ItemName safely
+                return inventTable.itemName();
+            }
+        }
+        catch (Exception::Error)
+        {
+            // If anything breaks, return the original description instead of crashing
+            return result;
+        }
+
+        // 5️⃣ For non-item values, return as is
+        return result;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

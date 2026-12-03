@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLAdjustmentJournalCreationContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+///  Contract for journal creation based on staging tables.
+/// </summary>
+[DataContract]
+public class Techno_SLAdjustmentJournalCreationContract
+{
+    RefRecId stagingHeaderRecId;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmStagingHeaderRecId</Name>
+				<Source><![CDATA[
+    [DataMember('stagingHeaderRecId')]
+    public RefRecId parmStagingHeaderRecId(RefRecId _stagingHeaderRecId = stagingHeaderRecId)
+    {
+        stagingHeaderRecId = _stagingHeaderRecId;
+        return stagingHeaderRecId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLPRoductReceiptPostController</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Controller class to post product receipt
+/// </summary>
+class Techno_SLPRoductReceiptPostController extends SysOperationServiceController
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>new</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Constructor – tell framework which service & method to execute
+    /// </summary>
+    public void new()
+    {
+        super(classStr(Techno_SLProductReceiptPostService),
+            methodStr(Techno_SLProductReceiptPostService,processProductReceipt),
+            SysOperationExecutionMode::Asynchronous); // default async
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>defaultCaption</Name>
+				<Source><![CDATA[
+    public ClassDescription defaultCaption()
+    {
+        return "@Technorucs:Techno120";
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>construct</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Factory method
+    /// </summary>
+    /// <param name = "_mode">The execution mode indicating whether the operation should run synchronously or asynchronously.</param>
+    /// <returns>controller</returns>
+     public static Techno_SLPRoductReceiptPostController construct(SysOperationExecutionMode _mode = SysOperationExecutionMode::Asynchronous)
+    {
+        Techno_SLPRoductReceiptPostController controller = new Techno_SLPRoductReceiptPostController();
+        controller.parmExecutionMode(_mode);
+        return controller;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// main method
+    /// </summary>
+    /// <param name = "_args"></param>
+    public static void main(Args _args)
+    {
+        Techno_SLPRoductReceiptPostController controller;
+
+        controller = Techno_SLPRoductReceiptPostController::construct();
+        controller.parmArgs(_args);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLProductReceiptOutboundContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract for outbound product receipt processing.
+/// </summary>
+/// <remarks>
+/// This contract is used for exporting or sending product receipt information
+/// to external systems via AIF.
+/// </remarks>
+[DataContract]
+class Techno_SLProductReceiptOutboundContract
+{
+    DataAreaId              legalEntityId;
+    PurchId                 purchaseOrderId;
+    str                     vendorAccountId;
+    ProductReceiptId        productReceiptId;
+    str                     productReceiptCreatedDateTime;
+    Techno_ProcessStatus    status;
+    Techno_ErrorCode        errorCode;
+    str                     message;
+    guid                    transactionId;
+    List                    productReceiptLines;
+
+
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntityId</Name>
+				<Source><![CDATA[
+    [DataMemberAttribute("LegalEntityId")]
+    public DataAreaId parmLegalEntityId(DataAreaId _legalEntityId = legalEntityId)
+    {
+        legalEntityId = _legalEntityId;
+        return legalEntityId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmPurchaseOrderId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the purchase order ID
+    /// </summary>
+    /// <param name = "_purchaseOrderId">The purchase order ID</param>
+    /// <returns>The purchase order ID</returns>
+    [DataMemberAttribute("PurchaseOrderId")]
+    public PurchId parmPurchaseOrderId(PurchId _purchaseOrderId = purchaseOrderId)
+    {
+        purchaseOrderId = _purchaseOrderId;
+        return purchaseOrderId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmVendorAccountId</Name>
+				<Source><![CDATA[
+    [DataMemberAttribute("VendorAccountId")]
+    public str parmVendorAccountId(str _vendorAccountId = vendorAccountId)
+    {
+        vendorAccountId = _vendorAccountId;
+        return vendorAccountId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmProductReceiptId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the product receipt ID
+    /// </summary>
+    /// <param name = "_productReceiptId">The product receipt ID</param>
+    /// <returns>The product receipt ID</returns>
+    [DataMemberAttribute("ProductReceiptId")]
+    public ProductReceiptId parmProductReceiptId(ProductReceiptId _productReceiptId = productReceiptId)
+    {
+        productReceiptId = _productReceiptId;
+        return productReceiptId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmProductReceiptCreatedDateTime</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the product receipt CreatedDate time
+    /// </summary>
+    /// <param name = "_productReceiptCreatedDateTime">The product receipt date time</param>
+    /// <returns>The product receipt created date time</returns>
+    [DataMemberAttribute("ProductReceiptCreatedDateTime")]
+    public str parmProductReceiptCreatedDateTime(str _productReceiptCreatedDateTime = productReceiptCreatedDateTime)
+    {
+        productReceiptCreatedDateTime = _productReceiptCreatedDateTime;
+        return productReceiptCreatedDateTime;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmStatus</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the status
+    /// </summary>
+    /// <param name = "_status">The status</param>
+    /// <returns>The status</returns>
+    [DataMemberAttribute("Status")]
+    public Techno_ProcessStatus parmStatus(Techno_ProcessStatus _status = status)
+    {
+        status = _status;
+        return status;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmErrorCode</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the ErrorCode
+    /// </summary>
+    /// <param name = "_errorCode">errorcode</param>
+    /// <returns>errorcode</returns>
+    [DataMemberAttribute("ErrorCode")]
+    public Techno_ErrorCode parmErrorCode(Techno_ErrorCode _errorCode = errorCode)
+    {
+        errorCode = _errorCode;
+        return errorCode;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmMessage</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the message
+    /// </summary>
+    /// <param name = "_message">The message details</param>
+    /// <returns>The message details</returns>
+    [DataMemberAttribute("Message")]
+    public str parmMessage(str _message = message)
+    {
+        message = _message;
+        return message;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the transaction ID
+    /// </summary>
+    /// <param name = "_transactionId">The transaction ID</param>
+    /// <returns>The transaction ID</returns>
+    [DataMemberAttribute("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmProductReceiptLines</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the product receipt lines
+    /// </summary>
+    /// <param name = "_productReceiptLines">The product receipt lines</param>
+    /// <returns>The product receipt lines list</returns>
+    
+    [
+        DataMemberAttribute('productReceiptLines'),
+        DataCollection(Types::Class, classStr(Techno_SLProductReceiptLinesContract)),
+        AifCollectionTypeAttribute('productReceiptLines', Types::Class, classStr(Techno_SLProductReceiptLinesContract)),
+        AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_SLProductReceiptLinesContract))
+    ]
+    public List parmProductReceiptLines(List _productReceiptLines = productReceiptLines)
+    {
+        productReceiptLines = _productReceiptLines;
+        return productReceiptLines;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

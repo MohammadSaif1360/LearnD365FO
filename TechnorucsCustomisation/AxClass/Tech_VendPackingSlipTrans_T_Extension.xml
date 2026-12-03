@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_VendPackingSlipTrans_T_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// VendPackingSlipTrans
+/// </summary>
+[ExtensionOf(tablestr(VendPackingSlipTrans))]
+final class Tech_VendPackingSlipTrans_T_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>initFromPurchLine</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// initFromPurchLine
+    /// </summary>
+    /// <param name = "_purchLine"></param>
+    void  initFromPurchLine(PurchLine  _purchLine)
+    {
+        next initFromPurchLine(_purchLine);
+        
+        this.Tech_VendorExternalItemId = _purchLine.ExternalItemId;
+        this.Tech_VendorAccount        = _purchLine.VendAccount;
+        this.Tech_VendorName           = VendTable::find(_purchLine.VendAccount).name();
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

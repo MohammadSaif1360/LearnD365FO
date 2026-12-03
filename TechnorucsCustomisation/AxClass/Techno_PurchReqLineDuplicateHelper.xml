@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PurchReqLineDuplicateHelper</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// The Duplicate Helper class for the purchReqLine 
+/// </summary>
+public final class Techno_PurchReqLineDuplicateHelper
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>duplicateLines</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Static method for the purchReqLine
+    /// </summary>
+    /// <param name = "sender">Form control asking number sof duplicate lines</param>
+    /// <param name = "_duplicateCount">Count entered by the user</param>
+    public static void duplicateLines(FormControl sender, int _duplicateCount)
+    {
+        FormRun             formRun;
+        FormDataSource      purchReqTable_ds;
+        FormDataSource      purchReqLine_ds;
+        PurchReqTable       purchReqTable;
+        PurchReqLine        purchReqLine;
+        PurchReqLine        newReqLine;
+        LineNum             nextLineNum;
+  
+        try
+        {
+            // Validate sender and form
+            if (!sender)
+            {
+                error("@Technorucs:Techno157");
+                return;
+            }
+  
+            formRun = sender.formRun();
+            if (!formRun)
+            {
+                error("@Technorucs:Techno158");
+                return;
+            }
+  
+            purchReqTable_ds = formRun.dataSource(identifierStr(PurchReqTable));
+            purchReqLine_ds  = formRun.dataSource(identifierStr(PurchReqLine));
+  
+            if (!purchReqTable_ds || !purchReqLine_ds)
+            {
+                error("@Technorucs:Techno166");
+                return;
+            }
+  
+            purchReqTable = purchReqTable_ds.cursor();
+            purchReqLine  = purchReqLine_ds.cursor();
+  
+            // Validate selections
+            if (!purchReqTable.RecId)
+            {
+                warning("@Technorucs:Techno167");
+                return;
+            }
+  
+            if (!purchReqLine.RecId)
+            {
+                warning("@Technorucs:Techno168");
+                return;
+            }
+  
+            if (_duplicateCount <= 0)
+            {
+                warning("@Technorucs:Techno161");
+                return;
+            }
+  
+            // Get current max line number
+            nextLineNum = Techno_PurchReqLineDuplicateHelper::getNextLineNum(purchReqTable.RecId);
+           
+  
+            // Start duplication loop
+            for (int i = 1; i <= _duplicateCount; i++)
+            {
+                ttsBegin;
+  
+                newReqLine.clear();
+                newReqLine.data(purchReqLine); // Copy all fields
+  
+                //// Reset identifiers
+                //newReqLine.RecId              = 0;
+                //newReqLine.LineRefId          = newGuid();
+                //newReqLine.SourceDocumentLine = 0;
+                //newReqLine.PurchReqTable      = purchReqTable.RecId;
+                //// Force next line number from DB
+                //nextLineNum = PurchReqLineDuplicateHelper::getNextLineNum(purchReqTable.RecId) + 1;
+  
+                // 3️⃣ Reset key identifiers
+                newReqLine.RecId              = 0;
+                newReqLine.LineRefId          = newGuid();
+                newReqLine.SourceDocumentLine = 0;
+                newReqLine.PurchReqTable      = purchReqTable.RecId;
+  
+                // 4️⃣ Let system auto-generate LineNum
+                newReqLine.LineNum        = 0;
+                newReqLine.SequenceNumber = 0;
+  
+                // 5️⃣ Insert safely
+                try
+                {
+                    newReqLine.insert(); // Standard logic generates next LineNum
+                  
+                }
+                catch (Exception::Error)
+                {
+                    ttsAbort;
+                    warning(strFmt("@Technorucs:Techno163", i));
+                    continue;
+                }
+  
+                ttsCommit;
+            }
+  
+            purchReqLine_ds.reread();           // Refresh current buffer
+            purchReqLine_ds.research(true);     // Re-query all records
+            purchReqLine_ds.refresh();          // Repaint grid
+            purchReqLine_ds.executeQuery();     // Ensure query runs against DB
+  
+            info(strFmt("@Technorucs:Techno164", _duplicateCount));
+        }
+        catch (Exception::Error)
+        {
+            ttsAbort;
+            error("@Technorucs:Techno165");
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>getNextLineNum</Name>
+				<Source><![CDATA[
+    public static LineNum getNextLineNum(RecId _purchReqTableRecId)
+    {
+        PurchReqLine line;
+        LineNum maxNum = 0;
+  
+        try
+        {
+            select maxof(LineNum) from line
+             where line.PurchReqTable == _purchReqTableRecId;
+  
+            maxNum = line.LineNum ? line.LineNum : 0;
+        }
+        catch (Exception::Error)
+        {
+            warning("@Technorucs:Techno169");
+        }
+  
+        return maxNum;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

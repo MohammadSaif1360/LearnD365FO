@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderSubmissionOutboundContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+///     Data contract class used to send Work Order Submission data to Scatterlink.
+/// </summary>
+[DataContract]
+class Techno_WorkOrderSubmissionOutboundContract
+{
+    DataAreaId              legalEntity;
+    EntAssetWorkOrderID     workOrderNumber;
+    EntAssetWorkOrderTypeID workOrderType;
+    str                     description;
+    guid                    transactionId;
+    Techno_Status           status;
+    str                     message;
+    Techno_ErrorCodes       errorCode;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntity</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the legal entity in which the work order was created.
+    /// </summary>
+    /// <param name="_legalEntity">The company account identifier.</param>
+    /// <returns>The legal entity value.</returns>
+    [DataMemberAttribute("LegalEntity")]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWorkOrderNumber</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the created work order number.
+    /// </summary>
+    /// <param name="_workOrderNumber">The work order identifier.</param>
+    /// <returns>The work order number.</returns>
+    [DataMemberAttribute("WorkOrderNumber")]
+ 
+    public EntAssetWorkOrderID parmWorkOrderNumber(EntAssetWorkOrderID _workOrderNumber = workOrderNumber)
+    {
+        workOrderNumber = _workOrderNumber;
+        return workOrderNumber;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWorkOrderType</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the work order type.
+    /// </summary>
+    /// <param name="_workOrderType">The work order type RecId.</param>
+    /// <returns>The work order type value.</returns>
+ 
+    [DataMemberAttribute("WorkOrderType")]
+    public EntAssetWorkOrderTypeID parmWorkOrderType(EntAssetWorkOrderTypeID _workOrderType = workOrderType)
+    {
+        workOrderType = _workOrderType;
+        return workOrderType;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmDescription</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the work order description.
+    /// </summary>
+    /// <param name="_description">The description text.</param>
+    /// <returns>The description value.</returns>
+    [DataMemberAttribute("Description")]
+    public str parmDescription(str _description = description)
+    {
+        description = _description;
+        return description;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the external transaction identifier.
+    /// </summary>
+    /// <param name="_transactionId">The unique transaction GUID.</param>
+    /// <returns>The transaction identifier.</returns>
+    [DataMemberAttribute("TransactionId")]
+    public guid parmTransactionId(guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmstatus</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the response message returned from the system.
+    /// </summary>
+    /// <param name="_status">
+    /// The descriptive message about processing result.
+    /// </param>
+    /// <returns>The response message.</returns>
+    [DataMemberAttribute("Status")]
+    public Techno_Status parmstatus(Techno_Status _status = status)
+    {
+        status = _status;
+        return status;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmErrorCode</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the error code representing the processing status.
+    /// </summary>
+    /// <param name="_errorCode">
+    /// The status enum indicating success or failure.
+    /// </param>
+    /// <returns>The error code value.</returns>
+    [DataMemberAttribute("ErrorCode")]
+    public Techno_ErrorCodes parmErrorCode(Techno_ErrorCodes _errorCode = errorCode)
+    {
+        errorCode = _errorCode;
+        return errorCode;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmMessage</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the response message returned from the system.
+    /// </summary>
+    /// <param name="_message">
+    /// The descriptive message about processing result.
+    /// </param>
+    /// <returns>The response message.</returns>
+    [DataMemberAttribute("Message")]
+    public str parmMessage(str _message = message)
+    {
+        message = _message;
+        return message;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

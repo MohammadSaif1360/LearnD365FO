@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>LearnOOPS</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+class LearnOOPS implements LearnInterface
+{
+    //str name = 'nallark';
+    int age = 1;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>show</Name>
+				<Source><![CDATA[
+    public void show()
+    {
+        Info(strFmt("Hello world"));
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>draw</Name>
+				<Source><![CDATA[
+    public void draw()
+    {
+        //int result = 30 + 40;
+        //info(strFmt("result is: %1", result));
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>display1</Name>
+				<Source><![CDATA[
+    void display1()
+    {
+        //info(strfmt("name: %1", name));
+        info(strFmt("age:%1", age));
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>add</Name>
+				<Source><![CDATA[
+    void add()
+    {
+        int result = 30 + 40;
+        info(strFmt("result is: %1", result));
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>multiply</Name>
+				<Source><![CDATA[
+    void multiply(int a, int b)
+    {
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>multiplies</Name>
+				<Source><![CDATA[
+    int multiplies(int a, int b)
+    {
+        return a*b;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>multiples</Name>
+				<Source><![CDATA[
+    int multiples(int a, int b, int c)
+    {
+        return a*b*c;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

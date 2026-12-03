@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxDataEntityViewExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>InventOperationalSiteV2Entity.Techno</Name>
+	<DataSources />
+	<FieldGroupExtensions />
+	<FieldGroups />
+	<FieldModifications />
+	<Fields>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>Techno_CreatedBy</Name>
+			<DataField>CreatedBy</DataField>
+			<DataSource>InventSite</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>Techno_CreatedDateTime</Name>
+			<DataField>CreatedDateTime</DataField>
+			<DataSource>InventSite</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>Techno_ModifiedBy</Name>
+			<DataField>ModifiedBy</DataField>
+			<DataSource>InventSite</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>Techno_ModifiedDateTime</Name>
+			<DataField>ModifiedDateTime</DataField>
+			<DataSource>InventSite</DataSource>
+		</AxDataEntityViewField>
+	</Fields>
+	<Mappings />
+	<PropertyModifications />
+	<Relations />
+</AxDataEntityViewExtension>

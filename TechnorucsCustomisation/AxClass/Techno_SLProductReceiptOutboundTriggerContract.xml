@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLProductReceiptOutboundTriggerContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Contract class to trigger the outbound integration
+/// </summary>
+[DataContract]
+class Techno_SLProductReceiptOutboundTriggerContract
+{
+    RecId recId;
+    ProductReceiptId productReceiptId;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmRecId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the RecId
+    /// </summary>
+    /// <param name = "_recId">RecId</param>
+    /// <returns>RecId</returns>
+    [DataMember]
+    public RecId parmRecId(RecId _recId = recId)
+    {
+        recId = _recId;
+        return recId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmProductReceiptId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the productReceiptId
+    /// </summary>
+    /// <param name = "_productReceiptId">productReceiptId</param>
+    /// <returns>productReceiptId</returns>
+
+    [DataMember]
+    public ProductReceiptId parmProductReceiptId(ProductReceiptId _productReceiptId = productReceiptId)
+    {
+        productReceiptId = _productReceiptId;
+        return productReceiptId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

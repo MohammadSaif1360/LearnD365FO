@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxServiceGroup xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLItemCountingJournalServiceGroup</Name>
+	<Services>
+		<AxServiceGroupService>
+			<Name>Techno_SLItemCountingJournalService</Name>
+			<Service>Techno_SLItemCountingJournalService</Service>
+		</AxServiceGroupService>
+		<AxServiceGroupService>
+			<Name>Techno_SLItemCountingPostingService</Name>
+			<Service>Techno_SLItemCountingPostingService</Service>
+		</AxServiceGroupService>
+	</Services>
+</AxServiceGroup>

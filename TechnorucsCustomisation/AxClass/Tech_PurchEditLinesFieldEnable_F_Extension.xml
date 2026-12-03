@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_PurchEditLinesFieldEnable_F_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// PurchEditLines
+/// </summary>
+[ExtensionOf(formdatasourcestr(PurchEditLines,PurchParmLine))]
+final class Tech_PurchEditLinesFieldEnable_F_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>active</Name>
+				<Source><![CDATA[
+    /// <summary>
+    ///      public int active()
+
+    /// </summary>
+    /// <returns></returns>
+     public int active()
+    {
+        //To enable/disable the PO external identifier functionality
+        int  ret = next active();
+ 
+        PurchParameters purchParameters = PurchParameters::find();
+        FormRun formRun = this.formRun();
+        FormControl externalItemControl = formRun.design().controlName(
+            formControlStr(PurchEditLines, Tech_ExternalItemId));
+ 
+        FormControl VendorNo = formRun.design().controlName(
+            formControlStr(PurchEditLines, Tech_VendorNo));
+
+        FormControl VendorName = formRun.design().controlName(
+            formControlStr(PurchEditLines, Tech_VendorName));
+
+        FormControl OEMNo = formRun.design().controlName(
+            formControlStr(PurchEditLines, Tech_OEMNO));
+
+
+        if (externalItemControl && VendorNo && VendorName && OEMNo)
+        {
+            if (purchParameters.Tech_ExternalItemCodeEnable == NoYes::Yes)
+            {
+                externalItemControl.visible(true);
+                VendorNo.visible(true);
+                VendorName.visible(true);
+                OEMNo.visible(true);
+            }
+            else
+            {
+                externalItemControl.visible(false);
+                VendorNo.visible(false);
+                VendorName.visible(false);
+                OEMNo.visible(false);
+ 
+            }
+        }
+       return ret;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

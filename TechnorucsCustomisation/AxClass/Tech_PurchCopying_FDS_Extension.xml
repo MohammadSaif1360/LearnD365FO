@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_PurchCopying_FDS_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// 
+/// </summary>
+[ExtensionOf(FormDataSourcestr(PurchCopying, PurchTable))]
+final class Tech_PurchCopying_FDS_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>executeQuery</Name>
+				<Source><![CDATA[
+    //hold
+    public void executeQuery()
+    {
+        next executeQuery();
+ 
+        //FormRun formRun = this.formRun();
+        //FormCheckBoxControl chkFilter =
+        //    formRun.design().controlName(formControlStr(PurchCopying, Technorucs_UserSpecific));
+
+        //if (chkFilter.checked() == false)
+        //{
+        //    this.queryBuildDataSource().addRange(fieldNum(PurchTable, CreatedBy))
+        //        .value(queryValue(curUserId()));
+        //}
+        //else
+        //{
+        //    this.queryBuildDataSource().clearRange(fieldNum(PurchTable, CreatedBy));
+        //}
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

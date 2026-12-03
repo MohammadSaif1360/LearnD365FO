@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLTransferJournalPostingContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Contract for journal creation based staging table record id which will be used by Techno_SLTransferJournalPosting class to post transfer journal in batch.
+/// </summary>
+[DataContract]
+class Techno_SLTransferJournalPostingContract
+{
+    RefRecId stagingHeaderRecId;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmStagingHeaderRecId</Name>
+				<Source><![CDATA[
+    [DataMember('StagingHeaderRecId')]
+    public RefRecId parmStagingHeaderRecId(RefRecId _stagingHeaderRecId = stagingHeaderRecId)
+    {
+        stagingHeaderRecId = _stagingHeaderRecId;
+        return stagingHeaderRecId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

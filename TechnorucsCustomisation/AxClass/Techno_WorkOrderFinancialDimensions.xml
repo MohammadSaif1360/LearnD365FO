@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderFinancialDimensions</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract class used to store Financial Dimension details
+/// for a Work Order. This contract contains the dimension name
+/// and its corresponding value.
+/// </summary>
+[DataContract]
+public class Techno_WorkOrderFinancialDimensions
+{
+    str dimName;
+    str dimValue;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmDimName</Name>
+				<Source><![CDATA[
+    //Gets or sets the DimensionName
+    [DataMember("DimensionName")]
+    public str parmDimName(str _dimName = dimName)
+    {
+        dimName = _dimName;
+        return dimName;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmDimValue</Name>
+				<Source><![CDATA[
+    //Gets or sets the DimensionValue
+    [DataMember("DimensionValue")]
+    public str parmDimValue(str _dimValue = dimValue)
+    {
+        dimValue = _dimValue;
+        return dimValue;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

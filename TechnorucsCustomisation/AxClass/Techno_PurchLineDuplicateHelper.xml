@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PurchLineDuplicateHelper</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Duplicate Helper class, logic of duplicating lines
+/// </summary>
+internal final class Techno_PurchLineDuplicateHelper
+{
+    /// <summary>Duplicate lines static method which will receive the duplicate count from the form sender
+    /// </summary>
+    /// <param name = "sender">The duplicate count form sender</param>
+    /// <param name = "_duplicateCount">Count entered by the user</param>
+    //public static void duplicateLines(FormControl sender, int _duplicateCount)
+    //{
+    //    FormRun             formRun;
+    //    FormDataSource      purchTable_ds;
+    //    FormDataSource      purchLine_ds;
+    //    PurchTable          purchTable;
+    //    PurchLine           purchLine;
+    //    PurchLine           newLine;
+    //    LineNumber          nextLineNumber;
+
+    //    try
+    //    {
+    //        // Validate sender and form
+    //        if (!sender)
+    //        {
+    //            error("@Technorucs:Techno157");
+    //            return;
+    //        }
+
+    //        formRun = sender.formRun();
+    //        if (!formRun)
+    //        {
+    //            error("@Technorucs:Techno158");
+    //            return;
+    //        }
+
+    //        purchTable_ds = formRun.dataSource(identifierStr(PurchTable));
+    //        purchLine_ds  = formRun.dataSource(identifierStr(PurchLine));
+
+    //        if (!purchTable_ds || !purchLine_ds)
+    //        {
+    //            error("@Technorucs:Techno159");
+    //            return;
+    //        }
+
+    //        purchTable = purchTable_ds.cursor();
+    //        purchLine  = purchLine_ds.cursor();
+
+    //        // Validate selections
+    //        if (!purchTable.RecId)
+    //        {
+    //            warning("@Technorucs:Techno160");
+    //            return;
+    //        }
+
+    //        if (!purchLine.RecId)
+    //        {
+    //            warning("@Technorucs:Techno160");
+    //            return;
+    //        }
+
+    //        if (_duplicateCount <= 0)
+    //        {
+    //            warning("@Technorucs:Techno161");
+    //            return;
+    //        }
+
+    //        // Get current max line number
+    //        nextLineNumber = Techno_PurchLineDuplicateHelper::getNextLineNumber(purchTable.PurchId);
+    //        info(strFmt("@Technorucs:Techno162", purchTable.PurchId, nextLineNumber));
+
+    //        // Start duplication loop
+    //        for (int i = 1; i <= _duplicateCount; i++)
+    //        {
+    //            ttsBegin;
+
+    //            newLine.clear();
+    //            newLine.data(purchLine); // Copy all fields
+
+    //            // Reset key identifiers
+    //            newLine.RecId          = 0;
+    //            newLine.PurchId        = purchTable.PurchId;
+    //            newLine.LineNumber     = 0;   // Let system auto-generate
+    //            newLine.InventTransId  = "";  // Avoid duplicate transaction references
+
+    //            // Insert safely
+    //            try
+    //            {
+    //                newLine.insert(); // System auto-generates next LineNumber
+    //                info(strFmt("@Technorucs:Techno170", i, newLine.LineNumber, newLine.ItemId));
+    //            }
+    //            catch (Exception::Error)
+    //            {
+    //                ttsAbort;
+    //                warning(strFmt("@Technorucs:Techno163", i));
+    //                continue;
+    //            }
+
+    //            ttsCommit;
+    //        }
+
+    //        purchLine_ds.reread();           // Refresh current buffer
+    //        purchLine_ds.research(true);     // Re-query all records
+    //        purchLine_ds.refresh();          // Repaint grid
+    //        purchLine_ds.executeQuery();     // Ensure query runs against DB
+
+    //        info(strFmt("@Technorucs:Techno164", _duplicateCount));
+    //    }
+    //    catch (Exception::Error)
+    //    {
+    //        ttsAbort;
+    //        error("@Technorucs:Techno165");
+    //    }
+    //}
+
+    //public static LineNumber getNextLineNumber(PurchId _purchId)
+    //{
+    //    PurchLine   line;
+    //    LineNumber  maxNum = 0;
+
+    //    try
+    //    {
+    //        select maxof(LineNumber) from line
+    //         where line.PurchId == _purchId;
+
+    //        maxNum = line.LineNumber ? line.LineNumber : 0;
+    //    }
+    //    catch (Exception::Error)
+    //    {
+    //        warning("@Technorucs:Techno169");
+    //    }
+
+    //    return maxNum;
+    //}
+
+}
+]]></Declaration>
+		<Methods />
+	</SourceCode>
+</AxClass>

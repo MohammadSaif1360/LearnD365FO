@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PurchReqLine_EventHandler</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+internal final class Techno_PurchReqLine_EventHandler
+{
+    
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>DuplicateButtonControl_OnClicked</Name>
+				<Source><![CDATA[
+    /// <summary>
+    ///When the Duplicate Lines button is clicked the dialog box will open
+    /// </summary>
+    /// <param name="sender"> The sender here is the user input value</param>
+    /// <param name="e">input is the number of count entered</param>
+    [FormControlEventHandler(formControlStr(PurchReqTable, DuplicateButtonControl), FormControlEventType::Clicked)]
+    public static void DuplicateButtonControl_OnClicked(FormControl sender, FormControlEventArgs e)
+    {
+  
+        Dialog dialog;
+        DialogField dlgField;
+        int duplicateCount;
+  
+        // Step 1: Show dialog
+        dialog = new Dialog("@Technorucs:Techno171");
+        dlgField = dialog.addField(extendedTypeStr(Integer), "@Technorucs:Techno172");
+        dlgField.value(1);
+  
+        // Step 2: Handle user input
+        if (dialog.run())
+        {
+            duplicateCount = dlgField.value();
+          
+  
+            // Step 3: Call helper class (pure logic class)
+            Techno_PurchReqLineDuplicateHelper::duplicateLines(sender, duplicateCount);
+        }
+        else
+        {
+            info("@Technorucs:Techno173");
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

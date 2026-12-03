@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLTransferJournalHeaderContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Header data contract class for Transfer journal from scatterlink
+/// </summary>
+[DataContract]
+public class Techno_SLTransferJournalHeaderContract
+{
+    DataAreaId          legalEntity;
+    JournalId           journalNumber;
+    JournalNameId       journalName;
+    guid                transactionId;
+    List                lines;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntity</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the legal entity
+    /// </summary>
+    /// <param name = "_legalEntity">_legalEntity</param>
+    /// <returns>legalEntity</returns>
+    [DataMember("LegalEntity")]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmJournalNumber</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the Journal Number
+    /// </summary>
+    /// <param name = "_journalNumber">_journalNumber</param>
+    /// <returns>journalNumber</returns>
+    [DataMember("JournalNumber")]
+    public JournalId parmJournalNumber(JournalId _journalNumber = journalNumber)
+    {
+        journalNumber = _journalNumber;
+        return journalNumber;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmJournalNameId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the JournalName
+    /// </summary>
+    /// <param name = "_journalName">_journalName</param>
+    /// <returns>journalName</returns>
+    [DataMember("JournalName")]
+    public JournalNameId parmJournalNameId(JournalNameId _journalName = journalName)
+    {
+        journalName = _journalName;
+        return journalName;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the transactionId
+    /// </summary>
+    /// <param name = "_transactionId">_transactionId</param>
+    /// <returns>transactionId</returns>
+    [DataMember("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLines</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// gets or sets the transfer journal lines list, which is the List of Techno_SLTransferJournalLinesContract
+    /// </summary>
+    /// <param name = "_lines"></param>
+    /// <returns></returns>
+    [DataMember("Lines"), 
+    DataCollection(Types::Class, classStr(Techno_SLTransferJournalLinesContract)),
+    AifCollectionTypeAttribute('Lines', Types::Class, classStr(Techno_SLTransferJournalLinesContract)),
+    AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_SLTransferJournalLinesContract))]
+    public List parmLines(List _lines = lines)
+    {
+        lines = _lines;
+        return lines;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

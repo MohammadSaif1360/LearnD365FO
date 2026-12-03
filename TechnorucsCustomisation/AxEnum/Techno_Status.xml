@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxEnum xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_Status</Name>
+	<Label>@Technorucs:Techno231</Label>
+	<EnumValues>
+		<AxEnumValue>
+			<Name>NotProcessed</Name>
+			<Label>@Technorucs:Techno232</Label>
+		</AxEnumValue>
+		<AxEnumValue>
+			<Name>Processed</Name>
+			<Label>@Technorucs:Techno233</Label>
+			<Value>1</Value>
+		</AxEnumValue>
+		<AxEnumValue>
+			<Name>Failed</Name>
+			<Label>@Technorucs:Techno238</Label>
+			<Value>2</Value>
+		</AxEnumValue>
+	</EnumValues>
+</AxEnum>

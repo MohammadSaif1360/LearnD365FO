@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxEnum xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_ApproverLevel</Name>
+	<Label>@Technorucs:Techno_278</Label>
+	<UseEnumValue>No</UseEnumValue>
+	<EnumValues>
+		<AxEnumValue>
+			<Name>Approver1</Name>
+			<Label>@Technorucs:Techno_279</Label>
+		</AxEnumValue>
+		<AxEnumValue>
+			<Name>Approver2</Name>
+			<Label>@Technorucs:Techno_280</Label>
+			<Value>1</Value>
+		</AxEnumValue>
+	</EnumValues>
+	<IsExtensible>true</IsExtensible>
+</AxEnum>

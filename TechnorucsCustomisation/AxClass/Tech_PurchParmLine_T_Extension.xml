@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_PurchParmLine_T_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// /PurchParmLine
+/// </summary>
+[ExtensionOf(Tablestr(PurchParmLine))]
+final class Tech_PurchParmLine_T_Extension
+{
+    /// <summary>
+    /// tech_OEMNo
+    /// </summary>
+    /// <returns></returns>
+    //display HSOEM tech_OEMNo()
+    //{
+    //    InventTable     inventTable;
+    //    PurchLine purchLine;
+
+    //    select firstonly purchLine
+    //        where purchLine.RecId == this.PurchLineRecId
+    //        join inventTable
+    //        where inventTable.ItemId == purchLine.itemid;
+    //     return inventTable.HSOEM;
+    //}
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>tech_PurchExternalItemId</Name>
+				<Source><![CDATA[
+    display PurchExternalItemId tech_PurchExternalItemId()
+    {
+        PurchLine  purchLine;
+ 
+        select firstonly purchLine
+            where purchLine.RecId == this.PurchLineRecId;
+        return purchLine.ExternalItemId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>tech_VendAccount</Name>
+				<Source><![CDATA[
+    display VendAccount tech_VendAccount()
+    {
+        PurchLine purchLine;
+        select firstonly purchLine
+            where purchLine.RecId == this.PurchLineRecId;
+        return purchLine.VendAccount;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>tech_VendorName</Name>
+				<Source><![CDATA[
+    display VendName tech_VendorName()
+    {
+        PurchTable     purchTable;
+        PurchLine purchLine;
+        select firstonly purchLine
+            where purchLine.RecId == this.PurchLineRecId
+        join  purchtable
+            where purchTable.purchid == purchLine.purchid;
+        return purchTable.vendorName();
+ 
+        
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

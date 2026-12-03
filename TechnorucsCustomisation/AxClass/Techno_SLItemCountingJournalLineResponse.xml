@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLItemCountingJournalLineResponse</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+[DataContract]
+public class Techno_SLItemCountingJournalLineResponse
+{
+    ItemId            itemId;
+    InventSiteId      site;
+    InventLocationId  warehouse;
+    WMSLocationId     location;
+    str               lotId;
+    real              onHandQty;
+    real              lineNumber;
+    str               createdDateTime;
+    List              financialDimensions;
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>new</Name>
+				<Source><![CDATA[
+    public void new()
+    {
+        super();
+        financialDimensions = new List(Types::Class);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmItemId</Name>
+				<Source><![CDATA[
+    [DataMember("ItemId")]
+    public ItemId parmItemId(ItemId _itemId = itemId)
+    {
+        itemId = _itemId;
+        return itemId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLotId</Name>
+				<Source><![CDATA[
+    [DataMember("LotId")]
+    public str parmLotId(str _lotId = lotId)
+    {
+        lotId = _lotId;
+        return lotId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmSite</Name>
+				<Source><![CDATA[
+    [DataMember("SiteId")]
+    public InventSiteId parmSite(InventSiteId _site = site)
+    {
+        site = _site;
+        return site;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWarehouse</Name>
+				<Source><![CDATA[
+    [DataMember("WarehouseId")]
+    public InventLocationId parmWarehouse(InventLocationId _warehouse = warehouse)
+    {
+        warehouse = _warehouse;
+        return warehouse;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLocation</Name>
+				<Source><![CDATA[
+    [DataMember("LocationId")]
+    public WMSLocationId parmLocation(WMSLocationId _location = location)
+    {
+        location = _location;
+        return location;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmOnHandQty</Name>
+				<Source><![CDATA[
+    [DataMember("OnHandQty")]
+    public real parmOnHandQty(real _onHandQty = onHandQty)
+    {
+        onHandQty = _onHandQty;
+        return onHandQty;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLineNumber</Name>
+				<Source><![CDATA[
+    [DataMember("LineNumber")]
+    public int parmLineNumber(int _lineNumber = lineNumber)
+    {
+        lineNumber = _lineNumber;
+        return lineNumber;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmCreatedDateTime</Name>
+				<Source><![CDATA[
+    [DataMember("CreatedDateTime")]
+    public str parmCreatedDateTime(str _createdDateTime = createdDateTime)
+    {
+        createdDateTime = _createdDateTime;
+        return createdDateTime;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmFinancialDimensions</Name>
+				<Source><![CDATA[
+    [DataMember("FinancialDimensions"),
+    DataCollection(Types::Class, classStr(Techno_SLItemCountingJournalFinancialDimensionResponse)),
+    AifCollectionTypeAttribute('Lines', Types::Class, classStr(Techno_SLItemCountingJournalFinancialDimensionResponse)),
+    AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_SLItemCountingJournalFinancialDimensionResponse))]
+    public List parmFinancialDimensions(
+    List _financialDimensions = financialDimensions)
+    {
+        financialDimensions = _financialDimensions;
+        return financialDimensions;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

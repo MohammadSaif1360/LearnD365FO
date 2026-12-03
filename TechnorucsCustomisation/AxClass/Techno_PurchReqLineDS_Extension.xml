@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PurchReqLineDS_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+[ExtensionOf(formDataSourceStr(PurchReqTable, PurchReqLine))]
+final class Techno_PurchReqLineDS_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>active</Name>
+				<Source><![CDATA[
+    public int active()
+    {
+        int ret = next active();
+
+        FormRun formRun = this.formRun();
+        FormButtonGroupControl poGroup =
+            formRun.design().controlName("@Technorucs:Techno196");
+
+        PurchReqLine purchReqLine;
+        MultiSelectionHelper selectionHelper =
+            MultiSelectionHelper::construct();
+        boolean enableButton = true;
+
+        selectionHelper.parmDatasource(this);
+
+        purchReqLine = selectionHelper.getFirst();
+        while (purchReqLine)
+        {
+            if (purchReqLine.RequisitionStatus != PurchReqRequisitionStatus::Approved)
+            {
+                enableButton = false;
+                break;
+            }
+
+            purchReqLine = selectionHelper.getNext();
+        }
+
+        poGroup.enabled(enableButton);
+
+        return ret;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

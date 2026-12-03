@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLTransferJournalOutboundPostingService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+class Techno_SLTransferJournalOutboundPostingService
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>generateAccessToken</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// generates the access token by calling the SL service endpoint with the public key and secret key, which are stored in Techno_SLIntegrationParameters table. The access token will be used in the outbound call to SL service for authentication and authorization
+    /// </summary>
+    /// <returns></returns>
+    public Notes generateAccessToken()
+    {
+        System.Net.Http.HttpResponseMessage  response;
+        System.Net.Http.HttpClient           httpClient = new System.Net.Http.HttpClient();
+        System.Net.Http.StringContent        content;
+        System.Exception                     ex;
+        Techno_SLIntegrationParameters       parameters;
+        str                                  requestBody,responseBody;
+        Notes                                strToken;
+
+        select firstonly parameters;
+        requestBody = strFmt('{"public_key":"%1","secret_key":"%2"}',
+                         parameters.PublicKey, parameters.SecretKey);
+
+        content = new System.Net.Http.StringContent(
+                requestBody,
+                System.Text.Encoding::UTF8,
+                "application/json");
+
+        response = httpClient.PostAsync(parameters.BaseURL, content).Result;
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw error(strFmt("@Technorucs:Techno200", response.ReasonPhrase));
+        }
+        responseBody = response.Content.ReadAsStringAsync().Result;
+        info("@Technorucs:Techno203");
+
+        Newtonsoft.Json.Linq.JObject object =  Newtonsoft.Json.Linq.JObject::Parse(responseBody);
+        strToken = object.getvalue("access_token").ToString();
+      
+        return strToken;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>postingService</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// posting service method which will be called to send the outbound callback to SL service when the transfer journal is posted. 
+    /// </summary>
+    /// <param name = "_contract"></param>
+    public void postingService(Techno_SLTransferJournalOutboundTriggerContract _contract)
+    {
+        System.Net.HttpWebRequest        request;
+        System.Net.WebResponse           response;
+        System.IO.Stream                 responseStream,
+                                        requestStream;
+        System.IO.StreamReader           streamReader;
+        System.IO.StreamWriter           streamWriter;
+        System.Text.Encoding             utf8;
+        System.Byte[]                    bytes;
+        System.Exception                 ex;
+        CLRObject                        clrObj;
+        Notes                            token,
+                                        requestJson,
+                                        responseJson;
+        Techno_SLIntegrationParameters   parameters;
+        System.Net.WebException          webException;
+
+   
+        System.Net.WebHeaderCollection httpHeader = new System.Net.WebHeaderCollection();
+        Techno_SLTransferJournalOutboundPostingContract outboundContract;
+        RecId staging;
+
+        select firstonly parameters;
+        str endpointURL = parameters.TransferEndPointURL;
+        token = this.generateAccessToken();
+
+        outboundContract = this.createOutboundContract(_contract);
+
+        try
+        {
+            infolog.clear();
+            System.Net.ServicePointManager::SecurityProtocol = System.Net.SecurityProtocolType::Tls12;
+
+            ttsbegin;
+                  
+            httpHeader = new System.Net.WebHeaderCollection();
+            new InteropPermission(InteropKind::ClrInterop).assert();
+            clrObj = System.Net.WebRequest::Create(endpointURL);
+           
+            request = clrObj  as System.Net.HttpWebRequest;
+            System.Net.WebHeaderCollection  headers;
+            headers = new System.Net.WebHeaderCollection();
+            System.String headerKey = "Authorization";
+            System.String headerValue ="Bearer " + token;
+
+            headers.Add(headerKey,headerValue);
+
+            request.set_Headers(headers);
+            request.set_ContentType("application/json");
+            request.set_Method("POST");
+            requestStream = request.GetRequestStream();
+            streamWriter = new System.IO.StreamWriter(request.GetRequestStream());
+            requestJson = FormJsonSerializer::serializeClass(outboundContract);
+
+            requestJson = StrReplace(requestJson, '"Null"', 'null');
+
+            streamWriter.Write(requestJson);
+            streamWriter.Flush();
+            streamWriter.Close();
+            response = request.GetResponse();
+            System.IO.StreamReader streamRead = new System.IO.StreamReader(response.GetResponseStream());
+            responseJson = streamRead.ReadToEnd();
+
+            ttscommit;
+            info(responseJson);
+            info(requestJson);
+        }
+        catch
+        {
+            ttsabort;
+            #Define.NewLine('\n')
+            str    logMessage, logString;
+            int i;
+            sysInfologEnumerator sysInfologEnumerator = SysInfologEnumerator::newData(infolog.infologData());
+            while (sysInfologEnumerator.moveNext())
+            {
+                i = 1;
+                if (logMessage)
+                {
+                    logMessage += #Newline;
+                }
+                SysInfologMessageStruct infoMessageStruct = SysInfologMessageStruct::construct(sysInfologEnumerator.currentMessage());
+                while (i <= infoMessageStruct.prefixDepth())
+                {
+                    logString = logString + infoMessageStruct.preFixTextElement(i) + '. ';
+                    i++;
+                }
+                logString = logString + infoMessageStruct.message();
+                logMessage = logMessage + infoMessageStruct.message();
+            }
+
+            ex = ClrInterop::getLastException();
+            if (ex != null)
+            {
+                ex = ex.get_InnerException();
+                if (ex != null)
+                {
+                    logMessage += "@Technorucs:Techno204" + ex.ToString();
+                }
+            }
+            
+            throw Error(logMessage);
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>createOutboundContract</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// method to construct the outbound contract by fetching necessary information from staging table based on the stagingRecId passed in the trigger contract. The outbound contract will be used to generate the outbound payload for SL service call in the postingService method.
+    /// </summary>
+    /// <param name = "contract"></param>
+    /// <returns></returns>
+    public Techno_SLTransferJournalOutboundPostingContract createOutboundContract(Techno_SLTransferJournalOutboundTriggerContract contract)
+    {
+        Techno_SLTransferJournalOutboundPostingContract     headerContract = new Techno_SLTransferJournalOutboundPostingContract();
+        Techno_SLTransferJournalHeader        stagingHeader;
+
+        select firstonly stagingHeader
+            order by stagingHeader.CreatedDateTime desc
+             where stagingHeader.RecId == contract.parmStagingRecId();
+
+        headerContract.parmLegalEntity(stagingHeader.LegalEntityID);
+        headerContract.parmJournalNameId(stagingHeader.JournalNumber);
+        headerContract.parmStatus(stagingHeader.Status);
+        headerContract.parmMessage(stagingHeader.Message);
+        headerContract.parmErrorCode(stagingHeader.ErrorCode);
+        headerContract.parmTransactionId(stagingHeader.TransactionID);
+
+        return headerContract;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

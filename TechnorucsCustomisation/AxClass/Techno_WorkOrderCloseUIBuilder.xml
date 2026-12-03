@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderCloseUIBuilder</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+class Techno_WorkOrderCloseUIBuilder extends SysOperationAutomaticUIBuilder
+{
+    DialogField workOrderField;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>postBuild</Name>
+				<Source><![CDATA[
+    public void postBuild()
+        {
+            super();
+
+            workOrderField = this.bindInfo().getDialogField(
+                this.dataContractObject(),
+                methodStr(Techno_WorkOrderCloseContract, parmWorkOrderNumber)
+            );
+
+            workOrderField.registerOverrideMethod(
+                methodStr(FormStringControl, lookup),
+                methodStr(Techno_WorkOrderCloseUIBuilder, workOrderLookup),
+                this
+            );
+        }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>workOrderLookup</Name>
+				<Source><![CDATA[
+    public void workOrderLookup(FormStringControl _control)
+    {
+        Query query = new Query();
+        QueryBuildDataSource qbds;
+
+        qbds = query.addDataSource(tableNum(Techno_WorkOrderStagingHeader));
+
+        qbds.addRange(fieldNum(Techno_WorkOrderStagingHeader, Status))
+                .value(queryValue(Techno_Status::Processed));
+
+        SysTableLookup lookup = SysTableLookup::newParameters(
+                tableNum(Techno_WorkOrderStagingHeader),
+                _control
+            );
+        lookup.addLookupfield(fieldNum(Techno_WorkOrderStagingHeader, WorkOrderNum));
+        lookup.parmQuery(query);
+        lookup.performFormLookup();
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

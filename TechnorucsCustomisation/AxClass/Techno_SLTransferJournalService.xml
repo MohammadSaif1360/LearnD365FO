@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLTransferJournalService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Class Techno_SLTransferJournalService is the entry point for creating transfer journal through SL. It validates the incoming payload and insert the records into staging tables. After successful insertion, it will call the posting process to post the transfer journal.
+/// </summary>
+[SysEntryPointAttribute(true)]
+class Techno_SLTransferJournalService
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>createTransferJournal</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The createTransferJournal method is the main entry point called from SL. It receives a Techno_SLTransferJournalHeaderContract, validates the data, inserts records into staging tables, and triggers the posting process. Any errors are caught and returned to SL via Techno_SLTransferJournalResponse.
+    /// </summary>
+    /// <param name = "_header"></param>
+    /// <returns></returns>
+    public Techno_SLTransferJournalResponse createTransferJournal(Techno_SLTransferJournalHeaderContract _header)
+    {
+        Techno_SLTransferJournalResponse response = new Techno_SLTransferJournalResponse();
+        Techno_SLTransferJournalHeader  stagingHeader;
+        Techno_SLTransferJournalLines   stagingLines;
+        SysInfologEnumerator enumerator;
+        SysInfologMessageStruct msgStruct;
+        Exception exception;
+        Counter i;
+        str errorMessage;
+        try
+        {
+            ttsbegin;
+
+            errorMessage = this.validatePayLoad(_header);
+            if (errorMessage)
+            {
+                response.parmIsSuccess(false);
+                response.parmMessage(errorMessage);
+                return response;
+            }
+            stagingHeader.clear();
+            stagingHeader.LegalEntityID = _header.parmLegalEntity();
+            stagingHeader.JournalNumber = _header.parmJournalNumber();
+            stagingHeader.Name          = _header.parmJournalNameId();
+            stagingHeader.TransactionId = _header.parmTransactionId();
+            if (stagingHeader.validateWrite())
+            {
+                stagingHeader.insert();
+            }
+            else
+            {
+                throw error("@Technorucs:Techno406");
+            }
+            Listenumerator lineEnumerator = _header.parmLines().getEnumerator();
+            Techno_SLTransferJournalLinesContract lineContract;
+
+            while (lineEnumerator.moveNext())
+            {
+                lineContract = lineEnumerator.current();
+                stagingLines.clear();
+                stagingLines.TransactionId  = lineContract.parmTransactionId();
+                stagingLines.ItemId         = lineContract.parmItemId();
+                stagingLines.FromSite       = lineContract.parmFromSite();
+                stagingLines.ToSite         = lineContract.parmToSite();
+                stagingLines.FromWarehouse  = lineContract.parmFromWarehouse();
+                stagingLines.ToWarehouse    = lineContract.parmToWarehouse();
+                stagingLines.FromLocation   = lineContract.parmFromLocation();
+                stagingLines.ToLocation     = lineContract.parmToLocation();
+                stagingLines.Quantity       = lineContract.parmQty();
+                stagingLines.Unit           = lineContract.parmUnit();
+                if (stagingLines.validateWrite())
+                {
+                    stagingLines.insert();
+                }
+                else
+                {
+                    throw error("@Technorucs:Techno407");
+                }
+            }
+            ttscommit;
+
+            response.parmIsSuccess(true);
+            response.parmMessage("@Technorucs:Techno408");
+
+            //Call posting process
+            if(stagingHeader.RecId!=0)
+            {
+                Techno_SLTransferJournalPostController controller = new Techno_SLTransferJournalPostController();
+                Techno_SLTransferJournalPostingContract contract = controller.getDataContractObject() as Techno_SLTransferJournalPostingContract;
+                contract.parmStagingHeaderRecId(stagingHeader.RecId);
+                controller.parmShowDialog(false);
+                controller.parmExecutionMode(SysOperationExecutionMode::ReliableAsynchronous);
+
+                controller.startOperation();
+            }
+        }
+        catch(exception::CLRError)
+        {
+            System.Exception clr;
+            clr = CLRInterop::getLastException();
+            clr = clr.InnerException;
+            
+            errorMessage += clr.ToString();
+
+            response.parmIsSuccess(false);
+            response.parmMessage(errorMessage);
+        }
+        catch
+        {
+                        
+            i = 0;
+            ++i;
+
+            enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+            while (enumerator.moveNext())
+            {
+                msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                exception = enumerator.currentException();
+                errorMessage += msgStruct.message() + "@Technorucs:Techno127";
+            }
+
+            response.parmIsSuccess(false);
+            response.parmMessage(errorMessage);
+        }
+
+        return response;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validatePayLoad</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Method validatePayLoad is used to validate the incoming payload from SL. It checks for mandatory fields and also validates the existence of records in related tables based on the incoming data. If any validation fails, it will return the error message which will be sent back to SL.
+    /// </summary>
+    /// <param name = "_header">headerContract</param>
+    /// <returns>Errormessage</returns>
+    public str validatePayLoad(Techno_SLTransferJournalHeaderContract _header)
+    {
+        str errorMessage;
+        InventJournalName inventJournalName;
+        if (!_header.parmLegalEntity())
+        {
+            errorMessage += "@Technorucs:Techno402";
+        }
+        if (!_header.parmJournalNameId())
+        {
+            errorMessage += "@Technorucs:Techno403";
+        }
+
+        select firstonly inventJournalName
+            where inventJournalName.JournalNameId == _header.parmJournalNameId();
+        if (!inventJournalName)
+        {
+            errorMessage += strFmt("@Technorucs:Techno380", _header.parmJournalNameId());
+        }   
+        if (!_header.parmTransactionId())
+        {
+            errorMessage += "@Technorucs:Techno404";
+        }
+        if (!_header.parmLines() || _header.parmLines().elements() == 0)
+        {
+            errorMessage += "@Technorucs:Techno405";
+        }
+        else
+        {
+            Listenumerator lineEnumerator = _header.parmLines().getEnumerator();
+            Techno_SLTransferJournalLinesContract lineContract;
+            InventLocation inventLocation;
+            int lineNum = 1;
+
+            while (lineEnumerator.moveNext())
+            {
+                lineContract = lineEnumerator.current();
+                if (!lineContract.parmItemId())
+                {
+                    errorMessage += strFmt("@Technorucs:Techno409", lineNum);
+                }
+                if(!InventTable::exist(lineContract.parmItemId()))
+                {
+                    errorMessage += strFmt("@Technorucs:Techno410", lineContract.parmItemId(), lineNum);
+                }
+                if (!lineContract.parmFromSite())
+                {
+                    errorMessage += strFmt("@Technorucs:Techno411", lineNum);
+                }
+                if(!InventSite::exist(lineContract.parmFromSite()))
+                {
+                    errorMessage += strFmt("@Technorucs:Techno412", lineContract.parmFromSite(), lineNum);
+                }
+                if (!lineContract.parmToSite())
+                {
+                    errorMessage += strFmt("@Technorucs:Techno413", lineNum);
+                }
+                if(!InventSite::exist(lineContract.parmToSite()))
+                {
+                    errorMessage += strFmt("@Technorucs:Techno414", lineContract.parmToSite(), lineNum);
+                }
+                if (!lineContract.parmFromWarehouse())
+                {
+                    errorMessage += strFmt("@Technorucs:Techno415", lineNum);
+                }
+                if(!InventLocation::exist(lineContract.parmFromWarehouse()))
+                {
+                    errorMessage += strFmt("@Technorucs:Techno416", lineContract.parmFromWarehouse(), lineNum);
+                }
+                if(InventLocation::exist(lineContract.parmFromWarehouse()) && InventSite::exist(lineContract.parmFromSite()))
+                {
+                    select firstonly inventLocation
+                        where inventLocation.InventLocationId == lineContract.parmFromWarehouse()
+                            && inventLocation.InventSiteId == lineContract.parmFromSite();
+                    if (!inventLocation)
+                    {
+                        errorMessage += strFmt("@Technorucs:Techno417", lineContract.parmFromWarehouse(), lineContract.parmFromSite(), lineNum);
+                    }
+                }   
+                if (!lineContract.parmToWarehouse())
+                {
+                    errorMessage += strFmt("@Technorucs:Techno418", lineNum);
+                }
+                if(!InventLocation::exist(lineContract.parmToWarehouse()))
+                {
+                    errorMessage += strFmt("@Technorucs:Techno419", lineContract.parmToWarehouse(), lineNum);
+                }
+                if(InventLocation::exist(lineContract.parmToWarehouse()) && InventSite::exist(lineContract.parmToSite()))
+                {
+                    select firstonly inventLocation
+                        where inventLocation.InventLocationId == lineContract.parmToWarehouse()
+                            && inventLocation.InventSiteId == lineContract.parmToSite();
+                    if (!inventLocation)
+                    {
+                        errorMessage += strFmt("@Technorucs:Techno420", lineContract.parmToWarehouse(), lineContract.parmToSite(), lineNum);
+                    }
+                }
+                if(!lineContract.parmFromLocation())
+                {
+                    errorMessage += strFmt("@Technorucs:Techno421", lineNum);
+                }
+                if(!WMSLocation::exist(lineContract.parmFromLocation(), lineContract.parmFromWarehouse()))
+                {
+                    errorMessage += strFmt("@Technorucs:Techno422", lineContract.parmFromLocation(), lineNum);
+                }
+                if(!lineContract.parmToLocation())
+                {
+                    errorMessage += strFmt("@Technorucs:Techno423", lineNum);
+                }
+                if(!WMSLocation::exist(lineContract.parmToLocation(), lineContract.parmToWarehouse()))
+                {
+                    errorMessage += strFmt("@Technorucs:Techno424", lineContract.parmToLocation(), lineNum);
+                }   
+                if (lineContract.parmQty() <= 0)
+                {
+                    errorMessage += strFmt("@Technorucs:Techno425", lineNum);
+                }
+                if (!lineContract.parmUnit())
+                {
+                    errorMessage += strFmt("@Technorucs:Techno426", lineNum);
+                }
+                lineNum++;
+            }
+        }
+        return errorMessage;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

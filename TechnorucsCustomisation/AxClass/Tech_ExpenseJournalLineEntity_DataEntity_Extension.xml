@@ -1,0 +1,611 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_ExpenseJournalLineEntity_DataEntity_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+[ExtensionOf(Dataentityviewstr(ExpenseJournalLineEntity))]
+final class Tech_ExpenseJournalLineEntity_DataEntity_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>mapEntityToDataSource</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name = "entityCtx"></param>
+    /// <param name = "dataSourceCtx"></param>
+    public void mapEntityToDataSource(DataEntityRuntimeContext entityCtx, DataEntityDataSourceRuntimeContext dataSourceCtx)
+    {
+
+        #isoCountryRegionCodes
+        AssetDocumentEntryTableView_JP   assetDocumentEntryTableView;
+
+
+        switch (dataSourceCtx.name())
+        {
+            case dataentitydatasourcestr(ExpenseJournalLineEntity, LedgerJournalTable):
+                dataSourceCtx.setbuffer(LedgerJournalTable::find(this.JournalBatchNumber));
+                dataSourceCtx.setDatabaseOperation(DataEntityDatabaseOperation::None);
+                dataSourceCtx.setDataSaved(true);
+                break;
+
+            case dataEntityDataSourceStr(ExpenseJournalLineEntity, LedgerJournalTrans_Project):
+                if (!(this.AccountType == LedgerJournalACType::Project ||
+                      this.OffsetAccountType == LedgerJournalACType::Project))
+                {
+                    dataSourceCtx.setDatabaseOperation(DataEntityDatabaseOperation::None);
+                    dataSourceCtx.setDataSaved(true);
+                }
+
+                break;
+            case dataEntityDataSourceStr(ExpenseJournalLineEntity,LedgerJournalTrans_Asset):
+                if (this.AccountType == LedgerJournalACType::FixedAssets ||
+                    this.OffsetAccountType == LedgerJournalACType::FixedAssets)
+                {
+                    dataSourceCtx.setDatabaseOperation(DataEntityDatabaseOperation::None);
+                    dataSourceCtx.setDataSaved(true);
+                }
+                else
+                {
+                    dataSourceCtx.setDatabaseOperation(DataEntityDatabaseOperation::None);
+                    dataSourceCtx.setDataSaved(false);
+
+                }
+
+
+                break;
+
+        }
+
+
+
+
+        if (entityCtx.getDatabaseOperation() == DataEntityDatabaseOperation::Insert
+            || entityCtx.getDatabaseOperation() == DataEntityDatabaseOperation::Update)
+        {
+            switch (dataSourceCtx.name())
+            {
+                case dataEntityDataSourceStr(ExpenseJournalLineEntity, LedgerJournalTrans_Asset):
+                    if(this.AccountType == LedgerJournalACType::FixedAssets ||
+                        this.OffsetAccountType == LedgerJournalACType::FixedAssets)
+                    {
+
+                        ledgerJournalTrans ledgerJournalTrans;
+                        LedgerJournalTrans_Asset LedgerJournalTrans_Asset = dataSourceCtx.getBuffer();
+
+
+                        select firstonly forupdate ledgerJournalTrans
+                                where ledgerJournalTrans.JournalNum == this.JournalBatchNumber
+                                    && ledgerJournalTrans.LineNum == this.LineNumber;
+
+                        ExpenseJournalLineEntity::updateReportingCurrencyAmounts(this);
+
+                        ExpenseJournalLineEntity::populateAssetBookTableDerivedJournal(this, ledgerJournalTrans);
+
+                        this.populateDefaultDimension(ledgerJournalTrans);
+                        this.populateTransactionType(ledgerJournalTrans);
+
+                        this.skipDataSourceValidateField(fieldNum(ExpenseJournalLineEntity,LedgerJournalTrans_Asset), true);
+
+                        //LedgerJournalTrans_Asset.RefRecId = ledgerJournalTrans.RecId;
+
+                        this.skipDataSourceValidateField(fieldNum(ExpenseJournalLineEntity,ExchangeRate), true);
+
+                        if(!this.ExchangeRate)
+                        {
+                            ledgerJournalTrans.ExchRate = 1.00;
+                        }
+
+                    }
+                    break;
+
+                case dataEntityDataSourceStr(ExpenseJournalLineEntity, LedgerJournalTrans):
+                    if(this.AccountType == LedgerJournalACType::FixedAssets ||
+                        this.OffsetAccountType == LedgerJournalACType::FixedAssets)
+                    {
+
+                        LedgerJournalTrans ledgerTrans = dataSourceCtx.getBuffer();
+
+
+                        ExpenseJournalLineEntity::updateReportingCurrencyAmounts(this);
+
+                        ExpenseJournalLineEntity::populateAssetBookTableDerivedJournal(this, ledgerTrans);
+
+                        this.populateDefaultDimension(ledgerTrans);
+                        this.populateTransactionType(ledgerTrans);
+
+                        //this.skipDataSourceValidateField(fieldNum(ExpenseJournalLineEntity,ExchangeRate), true);
+
+                        if(!this.ExchangeRate)
+                        {
+                            ledgerTrans.ExchRate = 1.00;
+                        }
+
+
+                        //this.LedgerJournalTrans_Asset = ledgerTrans.RecId;
+
+
+
+                        if (SysCountryRegionCode::isLegalEntityInCountryRegion([#isoJP]) && this.DocumentId)
+                        {
+                            LedgerJournalTrans ledgerJournalTrans = dataSourceCtx.getBuffer();
+                            AssetId assetId = ledgerjournalTrans.getAssetId();
+
+                            select firstonly assetDocumentEntryTableView
+                            where assetDocumentEntryTableView.AssetId == assetId
+                                && assetDocumentEntryTableView.BookId == this.ValueModel
+                                && assetDocumentEntryTableView.Type == this.DocumentType
+                                && assetDocumentEntryTableView.DocumentId == this.DocumentId;
+
+                            if (!assetDocumentEntryTableView)
+                            {
+                                // Unable to find a unique Fixed asset document record corresponding to the entered values.
+                                throw error(strfmt("@SYS316757", "@SYS4004938"));
+                            }
+                            else
+                            {
+                                this.AssetDocumentEntry = assetDocumentEntryTableView.RecId;
+                            }
+                        }
+                    }
+
+                    //if(!this.ExchangeRate)
+                    //{
+                    //    LedgerJournalTrans ledgerTrans = dataSourceCtx.getBuffer();
+
+                    //    ledgerTrans.ExchRate = 100.00;
+                    //}
+
+                    break;
+                case dataEntityDataSourceStr(ExpenseJournalLineEntity, AssetDocumentEntryTableView_JP):
+                    if(this.AccountType == LedgerJournalACType::FixedAssets ||
+                        this.OffsetAccountType == LedgerJournalACType::FixedAssets)
+                    {
+                        if (SysCountryRegionCode::isLegalEntityInCountryRegion([#isoJP]))
+                        {
+                            select firstonly assetDocumentEntryTableView
+                            where assetDocumentEntryTableView.RecId == this.AssetDocumentEntry;
+
+                            if (assetDocumentEntryTableView)
+                            {
+                                dataSourceCtx.setBuffer(assetDocumentEntryTableView);
+                            }
+                        }
+                    }
+                    break;
+            }
+        }
+
+        next mapEntityToDataSource(entityCtx, dataSourceCtx);
+
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>initializeEntityDataSource</Name>
+				<Source><![CDATA[
+    public void initializeEntityDataSource(DataEntityRuntimeContext _entityCtx, DataEntityDataSourceRuntimeContext _dataSourceCtx)
+    {
+        //if(_dataSourceCtx.name() == dataEntityDataSourceStr(ExpenseJournalLineEntity,LedgerJournalTrans_Asset))
+        //{
+        //if(this.AccountType == LedgerJournalACType::FixedAssets ||
+        //                this.OffsetAccountType == LedgerJournalACType::FixedAssets)
+        //{
+        //    this.skipDataSourceValidateField(fieldNum(ExpenseJournalLineEntity,LedgerJournalTrans_Asset), true);
+
+        //}
+        //}
+        if(_dataSourceCtx.name() == dataEntityDataSourceStr(ExpenseJournalLineEntity,LedgerJournalTrans_Asset))
+        {
+            if(this.AccountType == LedgerJournalACType::FixedAssets ||
+                        this.OffsetAccountType == LedgerJournalACType::FixedAssets)
+            {
+                this.skipDataSourceValidateField(fieldNum(ExpenseJournalLineEntity,ExchangeRate), true);
+            }
+        }
+
+
+        next initializeEntityDataSource(_entityCtx, _dataSourceCtx);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validateWrite</Name>
+				<Source><![CDATA[
+    public boolean validateWrite()
+    {
+
+        LedgerJournalTable ledgerJournalTable = LedgerJournalTable::find(this.JournalBatchNumber);
+        LedgerJournalName ledgerJournalName = ledgerJournalName::find(ledgerJournalTable.JournalNum);
+
+        boolean isValid = true; // ExpenseJournalHeaderEntity::validateExpenseJournal(this.expenseJournalHeaderEntity());
+        boolean ret;
+
+        if (!(ledgerJournalName.JournalType == LedgerJournalType::Cost ||
+             ledgerJournalName.JournalType == LedgerJournalType::Daily ||
+            ledgerJournalName.JournalType == LedgerJournalType::Assets))
+        {
+            isValid = false;
+        }
+
+        if(this.AccountType == LedgerJournalACType::FixedAssets ||
+                        this.OffsetAccountType == LedgerJournalACType::FixedAssets)
+        {
+            if ((this.DebitAmount && this.CreditAmountReportingCurrency)
+                ||(this.CreditAmount && this.DebitAmountReportingCurrency))
+            {
+                throw error("@FixedAssets:FA_MessageNotification_WrongAmountsForTransactionReporting");
+            }
+            else if (ExpenseJournalLineEntity::isDepreciationTransaction(this.TransType) && this.CurrencyCode != Ledger::accountingCurrency())
+            {
+                throw error("@FixedAssets:FA_MessageNotification_WrongCurrencyCodeForDepreciation");
+            }
+
+        }
+        ret = next validatewrite();
+
+        return isValid;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>isDepreciationTransaction</Name>
+				<Source><![CDATA[
+    public static boolean isDepreciationTransaction(Assettranstypejournal _transtype)
+    {
+        boolean returnValue = false;
+
+        if (_transtype == AssetTransTypeJournal::Depreciation
+            || _transtype == AssetTransTypeJournal::DepreciationAdj
+            || _transtype == AssetTransTypeJournal::ExtraordinaryDepreciation
+            || _transtype == AssetTransTypeJournal::BonusDepreciation)
+        {
+            returnValue = true;
+        }
+
+        return returnValue;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>updateReportingCurrencyAmounts</Name>
+				<Source><![CDATA[
+    //public boolean validateDelete()
+    //{
+    //    LedgerJournalTable ledgerJournalTable = LedgerJournalTable::find(this.JournalBatchNumber);
+    //    LedgerJournalName ledgerJournalName = ledgerJournalName::find(ledgerJournalTable.JournalNum);
+
+    //    boolean isValid = true;  //ExpenseJournalHeaderEntity::validateExpenseJournal(this.expenseJournalHeaderEntity());
+
+    //    if (!(ledgerJournalName.JournalType == LedgerJournalType::Cost ||
+    //         ledgerJournalName.JournalType == LedgerJournalType::Daily ||
+    //        ledgerJournalName.JournalType == LedgerJournalType::Assets))
+    //    {
+    //        isValid = false;
+    //    }
+
+    //    boolean ret = next validateDelete();
+
+    //    return isValid;
+    //}
+
+
+
+    public static void updateReportingCurrencyAmounts(ExpenseJournalLineEntity _entity)
+    {
+        // Reporting currency amounts are cleared for none depreciation amounts
+        // as the spot rate is used to calculate the reporting amounts while
+        // the transaction is posed.
+        if (!ExpenseJournalLineEntity::isDepreciationTransaction(_entity.TransType))
+        {
+            _entity.DebitAmountReportingCurrency = 0;
+            _entity.CreditAmountReportingCurrency = 0;
+        }
+        else if (Ledger::accountingCurrency() == Ledger::reportingCurrency())
+        {
+            _entity.DebitAmountReportingCurrency = _entity.DebitAmount;
+            _entity.CreditAmountReportingCurrency = _entity.CreditAmount;
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>populateDefaultDimension</Name>
+				<Source><![CDATA[
+    private void populateDefaultDimension(LedgerJournalTrans _ledgerJournalTrans)
+    {
+        LedgerJournalTrans_Asset ledgerJournalTransAsset = LedgerJournalTrans_Asset::find(_ledgerJournalTrans.RecId);
+
+        DimensionDefault assetBookDefaultDimension = LedgerJournalEngine::getAccountDefaultDimension(
+                _ledgerJournalTrans.parmAccount(),
+                _ledgerJournalTrans.Company,
+                _ledgerJournalTrans.AccountType,
+                ledgerJournalTransAsset.BookId);
+
+        _ledgerJournalTrans.DefaultDimension = LedgerDimensionDefaultFacade::serviceMergeDefaultDimensions(_ledgerJournalTrans.DefaultDimension, assetBookDefaultDimension);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>persistEntity</Name>
+				<Source><![CDATA[
+    public void persistEntity(DataEntityRuntimeContext _entityCtx)
+    {
+
+        next persistEntity(_entityCtx);
+
+        if(this.AccountType == LedgerJournalACType::FixedAssets ||
+                        this.OffsetAccountType == LedgerJournalACType::FixedAssets)
+        {
+
+            this.skipDataSourceValidateField(fieldNum(ExpenseJournalLineEntity,LedgerJournalTrans_Asset), true);
+        }
+
+        this.skipDataSourceValidateField(fieldNum(ExpenseJournalLineEntity,ExchangeRate), true);
+
+
+
+
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>populateTransactionType</Name>
+				<Source><![CDATA[
+    private void populateTransactionType(LedgerJournalTrans _ledgerJournalTrans)
+    {
+        _ledgerJournalTrans.TransactionType = LedgerTransType::FixedAssets;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>populateAssetBookTableDerivedJournal</Name>
+				<Source><![CDATA[
+    public static void populateAssetBookTableDerivedJournal(ExpenseJournalLineEntity _entity, LedgerJournalTrans _ledgerJournalTrans)
+    {
+        Amount amount = _entity.DebitAmount ? _entity.DebitAmount : -_entity.CreditAmount;
+        AssetTransType assetTransType = AssetPost::assetTransTypeJournal2AssetTransType(_entity.TransType);
+        Amount amountReportingCurrency = ExpenseJournalLineEntity::getReportingCurrencyAmount(_entity);
+
+        AssetBook assetBook;
+        AssetBookTableDerived assetBookTableDerivedFieldList;
+        AssetBookTableDerivedJournal assetBookTableDerivedJournal;
+
+        while select BookIdDerived from assetBookTableDerivedFieldList
+            where assetBookTableDerivedFieldList.BookId == _entity.ValueModel
+               && assetBookTableDerivedFieldList.AssetTransType == assetTransType
+            join AcquisitionPrice from assetBook
+                where  assetBook.BookId  == assetBookTableDerivedFieldList.BookIdDerived
+                    && assetBook.AssetId == _entity.FixedAssetNumber
+        {
+            select firstonly assetBookTableDerivedJournal
+                where assetBookTableDerivedJournal.AssetBookId == assetBookTableDerivedFieldList.BookIdDerived
+                && assetBookTableDerivedJournal.RefRecId == _ledgerJournalTrans.RecId;
+            if(!assetBookTableDerivedJournal)
+            {
+                assetBookTableDerivedJournal.clear();
+                assetBookTableDerivedJournal.AssetBookId = assetBookTableDerivedFieldList.BookIdDerived;
+                assetBookTableDerivedJournal.RefRecId = _ledgerJournalTrans.RecId;
+                assetBookTableDerivedJournal.AmountCur = amount;
+                assetBookTableDerivedJournal.ReportingCurrencyAmount = amountReportingCurrency;
+                assetBookTableDerivedJournal.insert();
+            }
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>getReportingCurrencyAmount</Name>
+				<Source><![CDATA[
+    private static Amount getReportingCurrencyAmount(ExpenseJournalLineEntity _entity)
+    {
+        Amount amountReportingCurrency;
+
+        if (ExpenseJournalLineEntity::isDepreciationTransaction(_entity.TransType))
+        {
+            amountReportingCurrency = _entity.DebitAmountReportingCurrency ? _entity.DebitAmountReportingCurrency : -_entity.CreditAmountReportingCurrency;
+        }
+
+        return amountReportingCurrency;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>delete</Name>
+				<Source><![CDATA[
+    public void delete()
+    {
+        AssetBookTableDerivedJournal    assetBookTableDerivedJournal;
+        LedgerJournalTrans              ledgerJournalTrans;
+
+        if(this.AccountType == LedgerJournalACType::FixedAssets ||
+                        this.OffsetAccountType == LedgerJournalACType::FixedAssets)
+        {
+            select RecId from ledgerJournalTrans
+            where ledgerJournalTrans.JournalNum == this.JournalBatchNumber
+                && ledgerJournalTrans.LineNum == this.LineNumber;
+
+            delete_from assetBookTableDerivedJournal
+            where assetBookTableDerivedJournal.RefRecId == ledgerJournalTrans.RecId;
+        }
+
+        next delete();
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>update</Name>
+				<Source><![CDATA[
+    public void update()
+    {
+        ExpenseJournalLineEntity::updateReportingCurrencyAmounts(this);
+
+        LedgerJournalTrans prevLedgerJournalTrans;
+        LedgerJournalTrans_Asset prevLedgerJournalTransAsset;
+
+        select firstonly prevLedgerJournalTrans
+            where prevLedgerJournalTrans.JournalNum == this.JournalBatchNumber
+                && prevLedgerJournalTrans.LineNum == this.LineNumber
+            join prevLedgerJournalTransAsset
+                where prevLedgerJournalTransAsset.RefRecId == prevLedgerJournalTrans.RecId;
+
+        next update();
+
+        LedgerJournalTrans ledgerJournalTrans;
+        LedgerJournalTrans_Asset ledgerJournalTransAsset;
+
+        select firstonly ledgerJournalTrans
+            where ledgerJournalTrans.JournalNum == this.JournalBatchNumber
+                && ledgerJournalTrans.LineNum == this.LineNumber
+            join ledgerJournalTransAsset
+                where ledgerJournalTransAsset.RefRecId == prevLedgerJournalTrans.RecId;
+
+        if(this.AccountType == LedgerJournalACType::FixedAssets ||
+                        this.OffsetAccountType == LedgerJournalACType::FixedAssets)
+        {
+            ExpenseJournalLineEntity::updateAssetBookTableDerivedJournal(
+            this,
+            prevLedgerJournalTrans,
+            ledgerJournalTrans,
+            prevLedgerJournalTransAsset,
+            ledgerJournalTransAsset);
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>updateAssetBookTableDerivedJournal</Name>
+				<Source><![CDATA[
+    internal static void updateAssetBookTableDerivedJournal(
+        ExpenseJournalLineEntity _entity,
+        LedgerJournalTrans _prevLedgerJournalTrans,
+        LedgerJournalTrans _ledgerJournalTrans,
+        LedgerJournalTrans_Asset _prevLedgerJournalTransAsset,
+        LedgerJournalTrans_Asset _ledgerJournalTransAsset)
+    {
+        if (ExpenseJournalLineEntity::isAssetBookTableDerivedJournalUpdateNeeded(
+            _prevLedgerJournalTrans,
+            _ledgerJournalTrans,
+            _prevLedgerJournalTransAsset,
+            _ledgerJournalTransAsset))
+        {
+            ExpenseJournalLineEntity::deleteFromAssetBookTableDerivedJournal(_ledgerJournalTrans);
+            ExpenseJournalLineEntity::populateAssetBookTableDerivedJournal(_entity, _ledgerJournalTrans);
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>isAssetBookTableDerivedJournalUpdateNeeded</Name>
+				<Source><![CDATA[
+    public static boolean isAssetBookTableDerivedJournalUpdateNeeded(
+        LedgerJournalTrans _prevLedgerJournalTrans,
+        LedgerJournalTrans _ledgerJournalTrans,
+        LedgerJournalTrans_Asset _prevLedgerJournalTransAsset,
+        LedgerJournalTrans_Asset _ledgerJournalTransAsset)
+    {
+        return _prevLedgerJournalTrans.AmountCurCredit != _ledgerJournalTrans.AmountCurCredit
+            || _prevLedgerJournalTrans.AmountCurDebit != _ledgerJournalTrans.AmountCurDebit
+            || _prevLedgerJournalTransAsset.AmountCreditReportingCurrency != _ledgerJournalTransAsset.AmountCreditReportingCurrency
+            || _prevLedgerJournalTransAsset.AmountDebitReportingCurrency != _ledgerJournalTransAsset.AmountDebitReportingCurrency
+            || _prevLedgerJournalTrans.LedgerDimension != _ledgerJournalTrans.LedgerDimension
+            || _prevLedgerJournalTransAsset.BookId != _ledgerJournalTransAsset.BookId
+            || _prevLedgerJournalTransAsset.TransType != _ledgerJournalTransAsset.TransType;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>deleteFromAssetBookTableDerivedJournal</Name>
+				<Source><![CDATA[
+    public static void deleteFromAssetBookTableDerivedJournal(LedgerJournalTrans _ledgerJournalTrans)
+    {
+        AssetBookTableDerivedJournal assetBookTableDerivedJournal;
+
+        delete_from assetBookTableDerivedJournal
+            where assetBookTableDerivedJournal.RefRecId == _ledgerJournalTrans.RecId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>insertEntityDataSource</Name>
+				<Source><![CDATA[
+    public boolean insertEntityDataSource(DataEntityRuntimeContext _entityCtx, DataEntityDataSourceRuntimeContext _dataSourceCtx)
+    {
+        if (_dataSourceCtx.name() == dataEntityDataSourceStr(ExpenseJournalLineEntity, LedgerJournalTrans))
+        {
+            if(this.AccountType == LedgerJournalACType::FixedAssets ||
+                        this.OffsetAccountType == LedgerJournalACType::FixedAssets)
+            {
+                this.resolveFintagsWithContext(_entityCtx, _dataSourceCtx);
+            }
+        }
+
+        return next insertEntityDataSource(_entityCtx, _dataSourceCtx);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>updateEntityDataSource</Name>
+				<Source><![CDATA[
+    public boolean updateEntityDataSource(DataEntityRuntimeContext _entityCtx, DataEntityDataSourceRuntimeContext _dataSourceCtx)
+    {
+        if (_dataSourceCtx.name() == dataEntityDataSourceStr(ExpenseJournalLineEntity, LedgerJournalTrans))
+        {
+            if(this.AccountType == LedgerJournalACType::FixedAssets ||
+                        this.OffsetAccountType == LedgerJournalACType::FixedAssets)
+            {
+                this.resolveFintagsWithContext(_entityCtx, _dataSourceCtx);
+            }
+        }
+
+        return next updateEntityDataSource(_entityCtx, _dataSourceCtx);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>resolveFintagsWithContext</Name>
+				<Source><![CDATA[
+    private void resolveFintagsWithContext(DataEntityRuntimeContext _entityCtx, DataEntityDataSourceRuntimeContext _dataSourceCtx)
+    {
+        ExpenseJournalLineEntity entity = _entityCtx.getEntityRecord();
+        LedgerJournalTrans ledgerJournalTrans = _dataSourceCtx.getBuffer();
+
+        this.resolveFinTags(entity, ledgerJournalTrans);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>resolveFinTags</Name>
+				<Source><![CDATA[
+    private void resolveFinTags(ExpenseJournalLineEntity _entity, LedgerJournalTrans _ledgerJournalTrans)
+    {
+        _ledgerJournalTrans.FinTag = FinTagResolver::resolve(_entity.FinTagDisplayValue, _ledgerJournalTrans.Company);
+        _ledgerJournalTrans.OffsetFinTag = FinTagResolver::resolve(_entity.OffsetFinTagDisplayValue, _ledgerJournalTrans.OffsetCompany);
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxFormExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V6">
+	<Name>SrmParameters.TechnorucsCustomisation</Name>
+	<ControlModifications />
+	<Controls>
+		<AxFormExtensionControl xmlns="">
+			<Name>Copyn3qa2uuu1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormGroupControl">
+				<Name>Technorucs_Parameter</Name>
+				<AutoDeclaration>Yes</AutoDeclaration>
+				<HelpText>Purchase group</HelpText>
+				<Type>Group</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<Controls>
+					<AxFormControl xmlns=""
+						i:type="AxFormCheckBoxControl">
+						<Name>PurchParameters_Tech_ExternalItemCodeEnable</Name>
+						<Type>CheckBox</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<DataField>Tech_ExternalItemCodeEnable</DataField>
+						<DataSource>PurchParameters</DataSource>
+					</AxFormControl>
+					<AxFormControl xmlns=""
+						i:type="AxFormCheckBoxControl">
+						<Name>Tech_PO_HelpTextToggle</Name>
+						<AutoDeclaration>Yes</AutoDeclaration>
+						<HelpText>@Technorucs:PO_HelpText</HelpText>
+						<Type>CheckBox</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<DataField>Tech_PO_HelpTextToggle</DataField>
+						<DataSource>PurchParameters</DataSource>
+						<Label>@Technorucs:PO_HelpText</Label>
+					</AxFormControl>
+					<AxFormControl xmlns=""
+						i:type="AxFormComboBoxControl">
+						<Name>PurchParameters_CopyLinesScope</Name>
+						<HelpText>Copy Line Scope</HelpText>
+						<Type>ComboBox</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<DataField>CopyLinesScope</DataField>
+						<DataSource>PurchParameters</DataSource>
+						<Items />
+					</AxFormControl>
+				</Controls>
+				<Caption>@Technorucs:POhelptext</Caption>
+				<DataSource>PurchParameters</DataSource>
+			</FormControl>
+			<Parent>GeneralBody</Parent>
+			<PositionType>AfterItem</PositionType>
+			<PreviousSibling>Setup</PreviousSibling>
+		</AxFormExtensionControl>
+	</Controls>
+	<DataSourceModifications />
+	<DataSourceReferences />
+	<DataSources />
+	<Parts />
+	<PropertyModifications />
+</AxFormExtension>

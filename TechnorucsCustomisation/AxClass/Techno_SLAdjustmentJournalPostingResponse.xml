@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLAdjustmentJournalPostingResponse</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+[DataContract]
+public  class Techno_SLAdjustmentJournalPostingResponse
+{
+    DataAreaId          legalEntity;
+    str                 journalId;
+    guid                transactionId;
+    str                 message;
+    Techno_ErrorCodes   errorCode;
+    Techno_Status       status;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntity</Name>
+				<Source><![CDATA[
+    // <summary>
+    /// Gets or sets the legal entity associated with the response.
+    /// </summary>
+    /// <param name="_legalEntity">The company identifier.</param>
+    /// <returns>The legal entity value.</returns>
+    [DataMemberAttribute("LegalEntity")]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmJournalId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Get or sets journal Id.
+    /// </summary>
+    /// <param name = "_journalId"></param>
+    /// <returns>str</returns>
+    [DataMember("AdjustmentJournalNumber")]
+    public str parmJournalId(str _journalId = journalId)
+    {
+        journalId = _journalId;
+        return journalId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmStatus</Name>
+				<Source><![CDATA[
+    /// <summary>
+    ///  Get or sets status.
+    /// </summary>
+    /// <param name = "_status"></param>
+    /// <returns>Techno_Status</returns>
+    [DataMember("Status")]
+    public Techno_Status parmStatus(Techno_Status _status = status)
+    {
+        status = _status;
+        return status;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmMessage</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the message.
+    /// </summary>
+    /// <param name = "_message"></param>
+    /// <returns>str</returns>
+    [DataMember("Message")]
+    public str parmMessage(str _message = message)
+    {
+        message = _message;
+        return message;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmErrorCodes</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the error code.
+    /// </summary>
+    /// <param name = "_errorCode"></param>
+    /// <returns>Techno_ErrorCode</returns>
+
+    [DataMember("ErrorCode")]
+    public Techno_ErrorCodes parmErrorCodes(Techno_ErrorCodes _errorCode = errorCode)
+    {
+        errorCode = _errorCode;
+        return errorCode;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the unique transaction identifier.
+    /// </summary>
+    /// <param name="_transactionId">The transaction GUID.</param>
+    /// <returns>The transaction identifier.</returns>
+
+    [DataMemberAttribute("TransactionId")]
+    public guid parmTransactionId(guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

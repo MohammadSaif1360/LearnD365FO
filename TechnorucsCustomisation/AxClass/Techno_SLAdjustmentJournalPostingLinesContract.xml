@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLAdjustmentJournalPostingLinesContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Contract class for staging lines
+/// </summary>
+[DataContract]
+public class Techno_SLAdjustmentJournalPostingLinesContract
+{
+    ItemId              itemId;
+    InventSiteId        site;
+    InventLocationId    warehouse;
+    WMSLocationId       location;
+    real                qty;
+    str                 financialdimension;
+    List                financialdimensions;
+    InventJournalUnit   unit;
+    guid                transactionId;
+    
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmItemId</Name>
+				<Source><![CDATA[
+    [DataMember("ItemId")]
+    public ItemId parmItemId(ItemId _itemId = itemId)
+    {
+        itemId = _itemId;
+        return itemId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmSite</Name>
+				<Source><![CDATA[
+    [DataMember("SiteId")]
+    public InventSiteId parmSite(InventSiteId _site = site)
+    {
+        site = _site;
+        return site;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWarehouse</Name>
+				<Source><![CDATA[
+    [DataMember("WarehouseId")]
+    public InventLocationId parmWarehouse(InventLocationId _warehouse = warehouse)
+    {
+        warehouse = _warehouse;
+        return warehouse;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLocation</Name>
+				<Source><![CDATA[
+    [DataMember("LocationId")]
+    public WMSLocationId parmLocation(WMSLocationId _location = location)
+    {
+        location = _location;
+        return location;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmQty</Name>
+				<Source><![CDATA[
+    [DataMember("Qty")]
+    public real parmQty(real _qty = qty)
+    {
+        qty = _qty;
+        return qty;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmUnit</Name>
+				<Source><![CDATA[
+    [DataMember("Unit")]
+    public InventJournalUnit parmUnit(InventJournalUnit _unit = unit)
+    {
+        unit = _unit;
+        return unit;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    [DataMember("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmFinancialDimension</Name>
+				<Source><![CDATA[
+    [DataMember("FinancialDimension")]
+    public str parmFinancialDimension(str _financialdimension = financialdimension)
+    {
+        financialdimension = _financialdimension;
+        return financialdimension;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmFinancialDimensions</Name>
+				<Source><![CDATA[
+    [DataMember("FinancialDimensions"),
+    DataCollection(Types::Class, classStr(Techno_SLAdjustmentJournalPostingFinancialDimension)),
+    AifCollectionTypeAttribute('Lines', Types::Class, classStr(Techno_SLAdjustmentJournalPostingFinancialDimension)),
+    AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_SLAdjustmentJournalPostingFinancialDimension))]
+    public List parmFinancialDimensions(
+    List _financialDimensions = financialDimensions)
+    {
+        financialDimensions = _financialDimensions;
+        return financialDimensions;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

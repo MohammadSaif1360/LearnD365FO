@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderSubmissionService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Class responsible for work order submission.
+/// </summary>
+public class Techno_WorkOrderSubmissionService extends SysOperationServiceBase
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>createWorkOrderSubmission</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Processes the work order creation request.
+    /// </summary>
+    /// <param name="_request">The work order creation request contract.</param>
+    /// <returns>The work order creation response contract.</returns>
+    public Techno_WorkOrderSubmissionResponseContract createWorkOrderSubmission(Techno_WorkOrderSubmissionRequestHeaderContract _request)
+    {
+        Techno_WorkOrderSubmissionResponseContract response = new Techno_WorkOrderSubmissionResponseContract();
+        Techno_WorkOrderAttachmentContract  attachment;
+        Techno_WorkOrderStagingHeader       stagingHeader;
+        Techno_WorkOrderStaginglines        stagingLines;
+        DimensionDefault                    defaultDimension;
+        str                                 displayValues;
+        EntAssetWorkOrderTable              assetWorkOrderTable;
+        EntAssetWorkOrderLine               assetWorkOrderLine;
+        InventJournalTable                  inventJournalTable;
+        InventJournalTrans                  inventJournalTrans;
+        EntAssetObjectTable                 entAssetObjectTable;
+        EntAssetJobType                     entAssetJobType;
+        SysInfologEnumerator                enumerator;
+        SysInfologMessageStruct             msgStruct;
+        Exception                           exception;
+        str                                 errorStr;
+        Counter                             i;
+        boolean                             posted;
+       
+        try
+        {
+            
+            Techno_WorkOrderSubmissionRequestLinesContract requestLine;
+            ttsbegin;
+            errorStr = this.validateHeaderPayload(_request);
+            errorStr += this.validateLinePayload(requestLine,_request);
+            if (errorStr)
+            {
+                response.parmLegalEntity(_request.parmLegalEntity());
+                response.parmTransactionId(_request.parmTransactionId());
+                response.parmIsSuccess(false);
+                response.parmMessage(errorStr);
+                return response;
+            }
+
+            stagingHeader.clear();
+            stagingHeader.initValue();
+            stagingHeader.LegalEntityID     = _request.parmLegalEntity();
+            stagingHeader.WorkOrderNum      = _request.parmWorkOrderNum();
+            stagingHeader.Description       = _request.parmDescription();
+            stagingHeader.WorkOrderTypeId   = _request.parmWorkOrderType();
+            stagingHeader.TransactionId     = _request.parmTransactionId();
+
+            if (stagingHeader.validateWrite())
+            {
+                stagingHeader.insert();
+            }
+
+            ListEnumerator linesEnum = _request.parmLines().getEnumerator();
+            
+            while (linesEnum.moveNext())
+            {                                   
+                if(stagingHeader)
+                {
+                    requestLine = linesEnum.current();
+                    stagingLines.clear();
+                    stagingLines.initValue();
+                    stagingLines.StagingHeaderRecId =  stagingHeader.RecId;
+                    stagingLines.Asset              = requestLine.parmAsset();
+                    stagingLines.MaintenanceJobTypeID = requestLine.parmMaintenanceJobType();
+                    stagingLines.ItemId             = requestLine.parmItemId();
+                    stagingLines.Qty                = requestLine.parmQty();
+                    stagingLines.Site               = requestLine.parmSite();
+                    stagingLines.WareHouse          = requestLine.parmWarehouse();
+                    stagingLines.Location           = requestLine.parmLocation();
+                    stagingLines.TransactionId      = requestLine.parmTransactionId();
+                    [defaultDimension,displayValues]   = this.getDimensionDefault(requestLine.parmFinancialDimensions());
+                    stagingLines.DefaultDimension   = defaultDimension;
+                    stagingLines.FinancialDimension = displayValues;
+                    stagingLines.Processed          = NoYes::No;
+                      
+                    if(stagingLines.validateWrite())
+                    {
+                        stagingLines.insert();
+                    }
+                }
+            }
+            ListEnumerator attachmentEnum = _request.parmAttachment().getEnumerator();
+            
+            while (attachmentEnum.moveNext())
+            {
+                attachment = attachmentEnum.current();
+                this.createAttachment(stagingHeader,attachment.parmData(),attachment.parmFilename(), attachment.parmContentType());
+            }
+            ttscommit;
+            response.parmLegalEntity(_request.parmLegalEntity());
+            response.parmTransactionId(_request.parmTransactionId());
+            response.parmIsSuccess(true);
+            response.parmMessage('@Technorucs:Techno_335');
+
+            if(stagingHeader.RecId!=0)
+            {
+                this.postWorkOrderJournal(stagingHeader);
+            }          
+        }
+        catch(exception::CLRError)
+        {
+            System.Exception clr;
+            clr = CLRInterop::getLastException();
+            clr = clr.InnerException;
+            
+            errorStr += clr.ToString();
+
+
+            response.parmLegalEntity(_request.parmLegalEntity());
+            response.parmTransactionId(_request.parmTransactionId());
+            response.parmIsSuccess(false);
+            response.parmMessage(errorStr);
+            ttsabort;
+        }
+        catch
+        {
+                        
+            i = 0;
+            ++i;
+
+            enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+            while (enumerator.moveNext())
+            {
+                msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                exception = enumerator.currentException();
+                errorStr += msgStruct.message() + "@Technorucs:Techno127";
+            }
+
+
+            response.parmLegalEntity(_request.parmLegalEntity());
+            response.parmTransactionId(_request.parmTransactionId());
+            response.parmIsSuccess(false);
+            response.parmMessage(errorStr);
+            ttsabort;
+        }
+        return response;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validatesite</Name>
+				<Source><![CDATA[
+    private boolean validatesite(Inventsiteid _siteidvalue)
+    {
+        boolean     isvalid = true;
+        
+        if (!inventsite::find(_siteidvalue))
+        {
+            isvalid = false;
+        }
+        
+        return isvalid;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validateWarehouse</Name>
+				<Source><![CDATA[
+    //validate active warehouse or not and valus is vaild or not
+    private boolean validateWarehouse(InventLocationId _warehouseIdValue)
+    {
+        boolean     isValid = true;
+    
+        if (!InventLocation::find(_warehouseIdValue))
+        {
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validateWarehouseLocation</Name>
+				<Source><![CDATA[
+    //validates location is active or not and valid warehouse or not
+    private boolean validateWarehouseLocation(WMSLocationId _wmslocationId,InventLocationId _location)
+    {
+        boolean     isValid = true;
+ 
+        if (!WMSLocation::find(_wmslocationId,_location))
+        {
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validateHeaderPayload</Name>
+				<Source><![CDATA[
+    /// <summary>
+    ///  This method validates the payload while inserting data into table
+    /// </summary>
+    /// <param name = "_productReceiptHeader">Contract class </param>
+    /// <returns>returnsn str message</returns>
+    public str validateHeaderPayload(Techno_WorkOrderSubmissionRequestHeaderContract _request)
+    {
+        str errorStr;
+        EntAssetWorkOrderTable      assetWorkOrderTable;
+        EntAssetWorkOrderType       assetWorkOrderType;
+        
+        select firstonly assetWorkOrderTable
+            where assetWorkOrderTable.WorkOrderId == _request.parmWorkOrderNum();
+        if(!assetWorkOrderTable)
+        {
+            errorStr += "@Technorucs:Techno_338";
+        }
+
+        if (!_request.parmLegalEntity())
+        {
+            errorStr += "@Technorucs:Techno252";
+        }
+        if(!CompanyInfo::findDataArea(_request.parmLegalEntity()))
+        {
+            errorStr += strFmt("@Technorucs:Techno_340",_request.parmLegalEntity());
+        }
+        if (!_request.parmDescription())
+        {
+            errorStr += "@Technorucs:Techno253";
+        }
+        if (!_request.parmTransactionId())
+        {
+            errorStr += "@Technorucs:Techno255";
+        }
+        if (!_request.parmWorkOrderType())
+        {
+            errorStr += "@Technorucs:Techno256";
+        }
+        
+        select firstonly WorkOrderTypeId from assetWorkOrderType
+                where assetWorkOrderType.WorkOrderTypeId == _request.parmWorkOrderType();
+        if (!assetWorkOrderType)
+        {
+            errorStr +=strFmt("@Technorucs:Techno_339",
+                           _request.parmWorkOrderType());
+        }
+        return errorStr;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validateLinePayload</Name>
+				<Source><![CDATA[
+    /// <summary>
+    ///  This method validates the payload while inserting data into table
+    /// </summary>
+    /// <param name = "_request">Contract class </param>
+    /// <returns>returnsn str message</returns>
+    public str validateLinePayload(Techno_WorkOrderSubmissionRequestLinesContract _requestLines,Techno_WorkOrderSubmissionRequestHeaderContract _request)
+    {
+        str errorStr;
+        List lineList = _request.parmLines();
+        if (lineList != null)
+        {
+            ListEnumerator lineEnum = lineList.getEnumerator();
+            
+            while (lineEnum.moveNext())
+            {
+                _requestLines = lineEnum.current();
+
+                if (!_requestLines.parmAsset())
+                {
+                    errorStr += "@Technorucs:Techno257";
+                }
+
+                if (!_requestLines.parmMaintenanceJobType())
+                {
+                    errorStr +="@Technorucs:Techno258";
+                }
+                if (!_requestLines.parmItemId())
+                {
+                    errorStr +="@Technorucs:Techno259";
+                }
+                if(!InventTable::find(_requestLines.parmItemId()))
+                {
+                    errorStr +=strFmt("@Technorucs:Techno260",_requestLines.parmItemId());
+                }
+                if (!_requestLines.parmQty())
+                {
+                    errorStr +="@Technorucs:Techno261";
+                }
+                if (!_requestLines.parmSite())
+                {
+                    errorStr +="@Technorucs:Techno262";
+                }
+                if(!this.validatesite(_requestLines.parmsite()))
+                {
+                    errorStr +=strFmt("@Technorucs:Techno263",_requestLines.parmsite());
+                }
+                    
+                if (!_requestLines.parmWarehouse())
+                {
+                    errorStr +=("@Technorucs:Techno264");
+                }
+                if(!this.validateWarehouse(_requestLines.parmWarehouse()))
+                {
+                    errorStr +=strFmt("@Technorucs:Techno265",_requestLines.parmWarehouse());
+                }
+                if (!_requestLines.parmLocation())
+                {
+                    errorStr +="@Technorucs:Techno266";
+                }
+                if(!this.validateWarehouseLocation(_requestLines.parmLocation(),_requestLines.parmWarehouse()))
+                {
+                    errorStr +=strFmt("@Technorucs:Techno267",_requestLines.parmLocation());
+                }
+                if (!_requestLines.parmTransactionId())
+                {
+                    errorStr +="@Technorucs:Techno268";
+                }
+                if(_request.parmTransactionId() != _requestLines.parmTransactionId())
+                {
+                    errorStr +=strFmt("@Technorucs:Techno_337", lineEnum);
+                }
+                if (!_requestLines.parmFinancialDimensions())
+                {
+                    errorStr +=("@Technorucs:Techno269");
+                }
+               
+            }
+    
+        }
+        return errorStr;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>postWorkOrderJournal</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Controller class called to post work order journal.
+    /// </summary>
+    /// <param name = "_header"></param>
+    private void postWorkOrderJournal(Techno_WorkOrderStagingHeader _header)
+    {
+        Techno_WorkOrderPostingJournalController controller =
+        new Techno_WorkOrderPostingJournalController();
+
+        Techno_WorkOrderPostingJournalContract contract =
+        controller.getDataContractObject() as Techno_WorkOrderPostingJournalContract;
+
+        contract.parmWorkOrderNumber(_header.WorkOrderNum);
+        contract.parmTransactionId(_header.TransactionId);
+        contract.parmStagingRecid(_header.RecId);
+        controller.parmShowDialog(false);
+        controller.parmExecutionMode(SysOperationExecutionMode::ReliableAsynchronous);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>getDimensionDefault</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets the default dimension value from dimension name and dimension value
+    /// </summary>
+    /// <param name = "_financialDimensions"></param>
+    /// <returns></returns>
+    public container getDimensionDefault(List  _financialDimensions)
+    {
+        DimensionAttributeValueSetStorage dimStorage = new DimensionAttributeValueSetStorage();
+        DimensionAttribute                dimensionAttribute;
+        DimensionAttributeValue           dimensionAttributeValue;
+        DimensionDefault                  defaultDimension;
+        container                         dimensionValues;
+        str                               displayValues;
+ 
+        Techno_WorkOrderFinancialDimensions dimContract;
+        ListEnumerator                    dimEnum;
+ 
+        dimEnum = _financialDimensions.getEnumerator();
+ 
+        while (dimEnum.moveNext())
+        {
+            dimContract = dimEnum.current();
+ 
+            select firstOnly dimensionAttribute
+         where dimensionAttribute.Name == dimContract.parmDimName();
+ 
+            if (!dimensionAttribute)
+            {
+                throw error(strFmt("@Technorucs:Techno373",
+                            dimContract.parmDimName()));
+            }
+ 
+            dimensionAttributeValue =
+         DimensionAttributeValue::findByDimensionAttributeAndValue(
+             dimensionAttribute,
+             dimContract.parmDimValue(),
+             true);
+ 
+            if (!dimensionAttributeValue)
+            {
+                throw error(strFmt("@Technorucs:Techno374",
+                            dimContract.parmDimValue(),
+                            dimContract.parmDimName()));
+            }
+ 
+            dimStorage.addItem(dimensionAttributeValue);
+            displayValues += dimContract.parmDimValue() +'-';
+        }
+ 
+        displayValues = strDel(displayValues, strLen(displayValues), 1);
+        defaultDimension = dimStorage.save();
+ 
+        dimensionValues = [defaultDimension,displayValues];
+ 
+        return dimensionValues;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>createAttachment</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Responsible for document uploading
+    /// </summary>
+    /// <param name = "_table">common</param>
+    /// <param name = "_base64fileContent"Notes></param>
+    /// <param name = "_fileName">filename</param>
+    /// <param name = "contentType">str</param>
+    public void createAttachment(Common _table, Notes _base64fileContent, Filename _fileName, Str   contentType)
+    {
+        System.IO.MemoryStream      memoryStream;
+        DocuRef                     docuRef;
+        #define.File('File')
+
+        try
+        {
+            if (_table.RecId && _base64fileContent && _fileName)
+            {
+
+                docuRef.clear();
+                docuRef.RefTableId      = _table.TableId;
+                docuRef.RefRecId        = _table.RecId;
+                docuRef.RefCompanyId    = 'dat';
+                docuRef.TypeId          = contentType;//#File;
+                docuRef.Name            = System.IO.Path::GetFileNameWithoutExtension(_fileName);
+                docuRef.DocumentId      = newGuid();
+
+                if (docuRef.validateWrite())
+                {
+                    docuRef.insert();
+                    memoryStream = new System.IO.MemoryStream(System.Convert::FromBase64String(_base64fileContent));
+                    if (memoryStream != null)
+                    {
+                        using (System.IO.MemoryStream fileStream = memoryStream)
+                        {
+                            DocuAction action = docuRef.docuAction();
+                            action.attachFile(docuRef, _fileName, '', fileStream);
+                            //Info("@Technorucs:Techno140");
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception::CLRError)
+        {
+
+            System.Exception e = CLRInterop::getLastException();
+            if (e != null)
+            {
+                e = e.InnerException;
+                throw error(e.ToString());
+            }
+
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>sendWOOutbound</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Sends the work order to the outbound  process
+    /// using the SysOperation framework in asynchronous batch mode.
+    /// </summary>
+    /// <param name="_header">
+    /// The work order staging header record.
+    /// </param>
+    private void sendWOOutbound(Techno_WorkOrderStagingHeader _header)
+    {
+        Techno_WorkOrderSubmissionOutboundTriggerController controller =
+        new Techno_WorkOrderSubmissionOutboundTriggerController();
+
+        Techno_WorkOrderSubmissionOutboundTriggerContract contract =
+        controller.getDataContractObject() as Techno_WorkOrderSubmissionOutboundTriggerContract;
+
+        contract.parmWorkOrderNumber(_header.WorkOrderNum);
+        contract.parmTransactionId(_header.TransactionId);
+        controller.parmShowDialog(false);
+        controller.parmExecutionMode(SysOperationExecutionMode::ReliableAsynchronous);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

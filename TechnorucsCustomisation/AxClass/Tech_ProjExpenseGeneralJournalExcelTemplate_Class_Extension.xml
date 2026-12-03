@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_ProjExpenseGeneralJournalExcelTemplate_Class_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+[ExtensionOf(classstr(ProjExpenseGeneralJournalExcelTemplate))]
+final class Tech_ProjExpenseGeneralJournalExcelTemplate_Class_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>supportedAccountTypes</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <returns></returns>
+    public Set supportedAccountTypes()
+    {
+        Set accountSetTypes = next supportedAccountTypes();
+
+          accountSetTypes.add(LedgerJournalACType::FixedAssets);
+
+        return accountSetTypes;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>supportedOffsetAccountTypes</Name>
+				<Source><![CDATA[
+    public Set supportedOffsetAccountTypes()
+    {
+        Set offsetAccountTypeSet = next supportedOffsetAccountTypes();
+
+          offsetAccountTypeSet.add(LedgerJournalACType::FixedAssets);
+
+        return offsetAccountTypeSet;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Test2sum</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+internal final class Test2sum
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>twoSum</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Class entry point. The system will call this method when a designated menu 
+    /// is selected or when execution starts and this class is set as the startup class.
+    /// </summary>
+    /// <param name = "_args">The specified arguments.</param>
+        public static container twoSum(container _nums, int _target)
+        {
+            Map         seen = new Map(Types::Integer, Types::Integer); // value -> index
+            int         i, num, complement;
+            int         numCount = conLen(_nums);
+            MapEnumerator mapEnum;
+
+            for (i = 1; i <= numCount; i++)
+            {
+                num = conPeek(_nums, i);
+                complement = _target - num;
+
+                if (seen.exists(complement))
+                {
+                    // index 0-based return karna hai, isliye -1
+                    return [seen.lookup(complement) - 1, i - 1];
+                }
+
+                // agar pehle se hai to overwrite ho jayega, warna insert
+                seen.insert(num, i);
+            }
+
+            return conNull(); // solution nahi mila
+        }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+        public static void main(Args _args)
+    {
+        container nums   = [2, 7, 11, 15];
+        int       target = 26;
+        container result;
+
+        // result = Test2sum::twoSum(nums, target);
+
+        info(strFmt("Result: [%1, %2]", conPeek(result, 1), conPeek(result, 2)));
+
+        SalesTable salesTable;
+
+        select salesTable
+            index hint CustIdx
+            order by CustAccount
+            where
+        salesTable.CustAccount >= '3000'
+        && salesTable.CustAccount <= '4000'
+        && salesTable.FixedDueDate >= 12\12\2004
+        && salesTable.FixedDueDate <= 05\05\2009;
+
+        CustTable custTable;
+        while select firstonly10 custTable
+                   order by AccountNum desc
+            where custTable.AccountNum like 'US-0*'
+        {
+            info(custTable.AccountNum);
+        }
+
+        beep();
+
+        info('beep');
+
+        Dialog dialog = new Dialog();
+
+        DialogField test, currency, currency2;
+
+        test = dialog.addField(extendedTypeStr(Amount), "test", "Testing the dialog", true);
+        
+        currency = dialog.addField(extendedTypeStr(CurrencyCode),"from", "Testing the currency", true);
+
+        currency2 = dialog.addField(extendedTypeStr(CurrencyCode), "to");
+
+        if(!dialog.run())
+        {
+            return;
+        }
+
+        DictTable dictTable;
+
+        dictTable = new DictTable(tableNum(SalesTable));
+
+        if(dictTable)
+        {
+            Info(strfmt("%1,%2,%3",dictTable.titleField1(),dictTable.indexUnique(), dictTable.cacheLookup()));
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxEnum xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_CriticalSpares</Name>
+	<Label>@Technorucs:Techno388</Label>
+	<Literals>ForceLiterals</Literals>
+	<EnumValues>
+		<AxEnumValue>
+			<Name>NonCritical</Name>
+			<Label>Non critical</Label>
+		</AxEnumValue>
+		<AxEnumValue>
+			<Name>Crtical</Name>
+			<Label>critical</Label>
+			<Value>1</Value>
+		</AxEnumValue>
+	</EnumValues>
+</AxEnum>

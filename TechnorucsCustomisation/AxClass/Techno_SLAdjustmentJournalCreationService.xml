@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLAdjustmentJournalCreationService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// service class for the batch job for creation & posting the journal accordingly
+/// </summary>
+public class Techno_SLAdjustmentJournalCreationService extends SysOperationServiceBase
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>CreateAndPostJournal</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// method called for creation & posting of journal when batch job runs
+    /// </summary>
+    /// <param name = "journalContract"></param>
+    public void CreateAndPostJournal(Techno_SLAdjustmentJournalCreationContract _journalContract)
+    {
+        Techno_SLAdjustmentJournalPostingHeader  stagingHeader;
+        Techno_SLAdjustmentJournalPostingLines   stagingLines;
+        InventJournalTable                       inventJournalTable;
+        InventJournalTrans                       inventJournalTrans;
+        InventDim                                inventDim;
+        real                                     onHandQty;
+
+        try
+        {
+            select forupdate stagingHeader
+                where stagingHeader.RecId == _journalContract.parmStagingHeaderRecId();
+
+            changecompany(stagingHeader.LegalEntityID)
+            {
+                InventJournalName inventJournalName = InventJournalName::find(stagingHeader.Name);
+
+                NumberSeq numberSeq;
+
+                numberSeq = NumberSeq::newGetNum(InventParameters::numRefInventJournalId());
+
+                ttsbegin;
+                inventJournalTable.clear();
+                inventJournalTable.initValue();
+                inventJournalTable.JournalId = numberSeq.num();
+                inventJournalTable.JournalType = InventJournalType::LossProfit;
+                inventJournalTable.JournalNameId = stagingHeader.Name;
+                inventJournalTable.initFromInventJournalName(inventJournalName);
+                if(inventJournalTable.validateWrite())
+                {
+                    inventJournalTable.insert();
+                }
+                else
+                {
+                    str errorMsg = infolog.text();
+                    throw error(strFmt("Adjustment journal header validation failed: %1", errorMsg));
+                }
+               
+
+                while select stagingLines
+                    where stagingLines.StagingHeaderRecId == stagingHeader.RecId
+                {
+                    inventJournalTrans.clear();
+                    inventJournalTrans.initValue();
+                    inventJournalTrans.initFromInventJournalTable(inventJournalTable);
+                    inventJournalTrans.initFromInventTable(InventTable::find(stagingLines.ItemId));
+                    inventJournalTrans.ItemId    = stagingLines.ItemId;
+                    inventJournalTrans.JournalId = inventJournalTable.JournalId;
+            
+                    // Initialize inventDim
+                    inventDim.clear();
+                    inventDim.initValue();
+
+                    inventDim.InventSiteId     = stagingLines.InventSiteId;
+                    inventDim.InventLocationId = stagingLines.InventLocationId;
+                    inventDim.wmsLocationId    = stagingLines.wMSLocationId;
+                    inventDim = InventDim::findOrCreate(inventDim);
+                    inventJournalTrans.InventDimId = inventDim.inventDimId;
+
+                    onHandQty = InventSum::find(inventJournalTrans.ItemId, inventJournalTrans.InventDimId).AvailPhysical;
+                    inventJournalTrans.Qty       = (stagingLines.Qty - onHandQty);
+                    inventJournalTrans.modifiedField(fieldNum(InventJournalTrans, Qty));
+                    //inventJournalTrans.Unit      = stagingLines.Unit;
+                    inventJournalTrans.TransDate = DateTimeUtil::getSystemDate(DateTimeUtil::getUserPreferredTimeZone());
+
+                    inventJournalTrans.DefaultDimension = stagingLines.DefaultDimension;
+            
+                    if(inventJournalTrans.validateWrite())
+                    {
+                        inventJournalTrans.insert();
+                    }
+                    else
+                    {
+                        str errorMsg = infolog.text();
+                        throw error(strFmt("Adjustment journal lines validation failed: %1", errorMsg));
+                    }
+                }
+
+                JournalCheckPost  journalPost;
+
+                journalPost = InventJournalCheckPost::newPostJournal(inventJournalTable);
+                journalPost.parmJournalCheckPostType(JournalCheckPostType::Post);
+                journalPost.runOperation();
+                ttscommit;
+
+                inventJournalTable.reread();
+                //Posts the attachment from staging table to its corresponding journal
+                DocuRef docuref;
+                select firstonly docuref
+                    where docuref.RefCompanyId == 'dat'
+                    && docuref.RefTableId == stagingHeader.TableId
+                    && docuref.RefRecId == stagingHeader.RecId;
+
+                docuref.RefCompanyId = inventJournalTable.DataAreaId;
+                DocuRef::createFromDocuRef(docuref,inventJournalTable.RecId, inventJournalTable.TableId);
+
+                if(inventJournalTable.Posted == NoYes::Yes)
+                {
+                    ttsbegin;
+                    stagingHeader.JournalId = inventJournalTable.JournalId;
+                    stagingHeader.Status = Techno_Status::Processed;
+                    stagingHeader.ErrorCode = Techno_ErrorCodes::Success;
+                    stagingHeader.Message = '@Technorucs:Techno_324';
+                    stagingHeader.update();
+                    ttscommit;
+                }
+           }
+        }
+        catch (Exception::Error)
+        {
+            SysInfologEnumerator enumerator;
+            SysInfologMessageStruct msgStruct;
+            Exception exception;
+            str errorStr;
+            Counter i=  0;
+            ++i;
+
+            enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+            while (enumerator.moveNext())
+            {
+                msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                exception = enumerator.currentException();
+                errorStr += msgStruct.message();
+            }
+
+            ttsbegin;
+            stagingHeader.Status = Techno_Status::Failed;
+            stagingHeader.ErrorCode = Techno_ErrorCodes::Failure;
+            stagingHeader.Message = errorStr;
+            stagingHeader.update();
+            ttscommit;
+        }
+        catch (Exception::CLRError)
+        {
+            System.Exception netExcepn;
+            netExcepn = CLRInterop::getLastException();
+            ttsbegin;
+            stagingHeader.Status = Techno_Status::Failed;
+            stagingHeader.ErrorCode = Techno_ErrorCodes::Failure;
+            stagingHeader.Message = netExcepn.ToString();
+            stagingHeader.update();
+            ttscommit;
+        }
+        
+        catch
+        {
+            ttsbegin;
+            stagingHeader.Status = Techno_Status::Failed;
+            stagingHeader.ErrorCode = Techno_ErrorCodes::Failure;
+            stagingHeader.Message = "@Technorucs:Techno_334";
+            stagingHeader.update();
+            ttscommit;
+        }
+       this.sendAdjustmentJournalOutbound(stagingHeader);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>sendAdjustmentJournalOutbound</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Controller class called to send the outbound callback
+    /// </summary>
+    /// <param name = "_header"></param>
+    private void sendAdjustmentJournalOutbound(Techno_SLAdjustmentJournalPostingHeader _header)
+    {
+        Techno_SLAdjustmentJournalPostingOutboundController controller =
+        new Techno_SLAdjustmentJournalPostingOutboundController();
+
+        Techno_SLAdjustmentJournalOutboundTriggerContract contract =
+        controller.getDataContractObject() as Techno_SLAdjustmentJournalOutboundTriggerContract ;
+
+        contract.parmStagingRecId(_header.RecId);
+        controller.parmShowDialog(false);
+        controller.parmExecutionMode(SysOperationExecutionMode::ReliableAsynchronous);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

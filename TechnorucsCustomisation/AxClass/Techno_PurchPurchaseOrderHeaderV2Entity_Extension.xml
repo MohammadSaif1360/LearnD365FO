@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PurchPurchaseOrderHeaderV2Entity_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+[ExtensionOf(tableStr(PurchPurchaseOrderHeaderV2Entity))]
+final class Techno_PurchPurchaseOrderHeaderV2Entity_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>postLoad</Name>
+				<Source><![CDATA[
+    public void postLoad()
+    {
+        HcmWorker    hcmWorker;
+        DirPerson    dirPerson;
+
+        next postLoad();
+
+        // Gets the requester name on basis of requestererpersonnel number  
+        if(this.RequesterPersonnelNumber)
+        {
+            select firstOnly hcmWorker
+                where hcmWorker.PersonnelNumber == this.RequesterPersonnelNumber
+                join dirPerson
+                where dirPerson.RecId == hcmWorker.Person;
+
+            this.RequesterName = dirPerson.Name;
+        }
+
+        // Gets the Orderer name on basis of Ordererpersonnel number
+        if(this.OrdererPersonnelNumber)
+        {
+            select firstOnly hcmWorker
+                where hcmWorker.PersonnelNumber == this.OrdererPersonnelNumber
+                join dirPerson
+                where dirPerson.RecId == hcmWorker.Person;
+
+            this.OrdererName = dirPerson.Name;
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

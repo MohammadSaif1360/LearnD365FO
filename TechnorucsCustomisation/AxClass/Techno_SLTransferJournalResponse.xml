@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLTransferJournalResponse</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// response data contract class for Transfer journal from scatterlink
+/// </summary>
+[DataContract]
+class Techno_SLTransferJournalResponse
+{
+    boolean isSuccess;
+    str     message;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmIsSuccess</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// gets or sets the flag to indicate if the transfer journal creation is successful or not, which will be used by scatterlink to determine if it can proceed to next step
+    /// </summary>
+    /// <param name = "_isSuccess"></param>
+    /// <returns></returns>
+    [DataMember('IsSuccess')]
+    public boolean parmIsSuccess(boolean _isSuccess = isSuccess)
+    {
+        isSuccess = _isSuccess;
+        return isSuccess;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmMessage</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// gets or sets the message which will be used to carry error message when isSuccess is false
+    /// </summary>
+    /// <param name = "_message">message</param>
+    /// <returns></returns>
+    [DataMember('Message')]
+    public str parmMessage(str _message = message)
+    {
+        message = _message;
+        return message;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

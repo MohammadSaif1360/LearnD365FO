@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_PurchCopying_PurchReq_F_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// purch copying
+/// </summary>
+
+[ExtensionOf(formStr(PurchCopying))]
+final class Tech_PurchCopying_PurchReq_F_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>init</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// 
+    /// </summary>
+    public void init()
+    {
+        FormRun callerFormRun;
+ 
+        next init();
+ 
+        callerFormRun = this.args().caller();
+ //
+        if (callerFormRun && callerFormRun.name() == formStr(PurchReqTableListPage) || callerFormRun && callerFormRun.name() == formStr(PurchReqTable))
+        {
+            FormCheckBoxControl checkboxControl = this.control(this.controlId(formControlStr(PurchCopying,Technorucs_UserSpecific)));
+            if (checkboxControl)
+            {
+                checkboxControl.visible(false);
+            }
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

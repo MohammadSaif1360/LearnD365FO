@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>TestOOPS</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+internal final class TestOOPS
+{
+    
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Class entry point. The system will call this method when a designated menu 
+    /// is selected or when execution starts and this class is set as the startup class.
+    /// </summary>
+    /// <param name = "_args">The specified arguments.</param>
+    public static void main(Args _args)
+    {
+        LearnOOPS learnOOPS; /* declare the object of class LearnOOPS */
+
+        //LearnAbstractclass abstarct = new LearnAbstractclass();
+
+        learnOOPS = new LearnOOPS(); /* create the object of class LearnOOPS */
+
+        //learnOOPS.name = "hello";
+        learnOOPS.display1(); /* call the method display1() of class LearnOOPS */
+
+        learnOOPS.add();
+
+        learnOOPS.multiply(2,3);
+
+        learnOOPS.multiplies(10,8);
+
+        learnOOPS.multiples(2,3,4);
+
+        StagingTable stagingTable;
+
+        //for (int i = 1; i <= 1000; i++)
+        //{
+        //    stagingTable.clear();
+        //    stagingTable.ProcessingStatus = ProcessingStatus::ToBeProcessed;
+        //    stagingTable.Value = int2Str(i);
+        //    stagingTable.insert();
+        //}
+
+        update_recordset stagingTable
+            setting ProcessingStatus = ProcessingStatus::ToBeProcessed
+            where stagingTable.ProcessingStatus == ProcessingStatus::InProcessing;
+
+
+        //Encapsulation : it’s about hiding internal data and exposing only what’s necessary through controlled access (methods).
+
+        info("End of the program");
+
+        //System.Net.Http.requesthe
+
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>postToSbi</Name>
+				<Source><![CDATA[
+        // SBI API outbound integration
+    public void postToSbi(
+    str _accessToken,
+    str _requestReferenceNumber,
+    str _request,
+    str _digiSign)
+    {
+        System.Net.HttpWebRequest  httpRequest;
+        System.Net.HttpWebResponse httpResponse;
+        System.Net.WebException    webException;
+        System.IO.Stream           requestStream;
+        System.IO.Stream           responseStream;
+        System.IO.StreamWriter     streamWriter;
+        System.IO.StreamReader     streamReader;
+        System.Exception           clrException;
+
+        System.String              requestJson;
+        System.String              responseJson;
+        System.String              endpointURL;
+
+        Newtonsoft.Json.Linq.JObject payload;
+
+        endpointURL =
+        "https://eissiwebuat.sbi.bank.in/gen6/gateway/thirdParty/wrapper/services";
+
+    try
+        {
+            // Build JSON safely, including values containing special characters.
+            payload = new Newtonsoft.Json.Linq.JObject();
+
+            payload.Add(
+            "REQUEST_REFERENCE_NUMBER",
+            new Newtonsoft.Json.Linq.JValue(
+                _requestReferenceNumber));
+
+            payload.Add(
+            "REQUEST",
+            new Newtonsoft.Json.Linq.JValue(_request));
+
+            payload.Add(
+            "DIGI_SIGN",
+            new Newtonsoft.Json.Linq.JValue(_digiSign));
+
+            requestJson = payload.ToString();
+
+            // Create HTTP POST request.
+            new InteropPermission(InteropKind::ClrInterop).assert();
+
+            httpRequest =
+            System.Net.WebRequest::Create(endpointURL)
+                as System.Net.HttpWebRequest;
+
+            httpRequest.set_Method("POST");
+            httpRequest.set_ContentType("application/json");
+            httpRequest.set_Timeout(60000);
+            httpRequest.set_ReadWriteTimeout(60000);
+
+            // Add the custom header required by SBI.
+            httpRequest.get_Headers().Add(
+            "Accesstoken",
+            _accessToken);
+
+            // Write the request body.
+            requestStream = httpRequest.GetRequestStream();
+
+            streamWriter =
+            new System.IO.StreamWriter(
+                requestStream,
+                System.Text.Encoding::UTF8);
+
+            streamWriter.Write(requestJson);
+            streamWriter.Flush();
+            streamWriter.Close();
+
+            // Send request and read response.
+            httpResponse =
+            httpRequest.GetResponse()
+                as System.Net.HttpWebResponse;
+
+            responseStream = httpResponse.GetResponseStream();
+
+            streamReader =
+            new System.IO.StreamReader(responseStream);
+
+            responseJson = streamReader.ReadToEnd();
+
+            streamReader.Close();
+            httpResponse.Close();
+
+            CodeAccessPermission::revertAssert();
+
+            info(strFmt("SBI API response: %1", responseJson));
+        }
+        catch (Exception::CLRError)
+        {
+            clrException = CLRInterop::getLastException();
+
+            CodeAccessPermission::revertAssert();
+
+            if (clrException != null)
+            {
+                throw error(
+                strFmt(
+                    "SBI API call failed: %1",
+                    clrException.ToString()));
+            }
+
+            throw error("SBI API call failed with a CLR error.");
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

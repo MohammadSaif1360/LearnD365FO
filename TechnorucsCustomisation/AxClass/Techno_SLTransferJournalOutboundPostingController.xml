@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLTransferJournalOutboundPostingController</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Batch controller class for SL transfer journal outbound posting,
+/// </summary>
+class Techno_SLTransferJournalOutboundPostingController extends SysOperationServiceController
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>new</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Call the base constructor to initialize the controller with the service class and method that will be called when the operation is executed, and set the default execution mode to asynchronous
+    /// </summary>
+    public void new()
+    {
+        super(classStr(Techno_SLTransferJournalOutboundPostingService),
+            methodStr(Techno_SLTransferJournalOutboundPostingService,postingService),
+            SysOperationExecutionMode::Asynchronous); // default async
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>defaultCaption</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Caption for the controller, which will be shown in the infolog when the operation is executed. The caption is set to "RFID transfer journal outbound posting"
+    /// </summary>
+    /// <returns></returns>
+    public ClassDescription defaultCaption()
+    {
+        return "@Technorucs:Techno450";
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>construct</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Construct method to create an instance of the controller and set the execution mode. The execution mode can be passed as a parameter when calling the construct method, and it indicates whether the operation should run synchronously or asynchronously. 
+    /// </summary>
+    /// <param name = "_mode"></param>
+    /// <returns></returns>
+    public static Techno_SLTransferJournalOutboundPostingController construct(SysOperationExecutionMode _mode = SysOperationExecutionMode::Asynchronous)
+    {
+        Techno_SLTransferJournalOutboundPostingController controller = new Techno_SLTransferJournalOutboundPostingController();
+        controller.parmExecutionMode(_mode);
+        return controller;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The main method initializes the controller, passes the arguments, and starts the operation, which triggers the postingService method in Techno_SLTransferJournalOutboundPostingService using parameters from Techno_SLTransferJournalOutboundTriggerContract
+    /// </summary>
+    /// <param name = "_args"></param>
+    public static void main(Args _args)
+    {
+        Techno_SLTransferJournalOutboundPostingController controller;
+    
+        controller = Techno_SLTransferJournalOutboundPostingController::construct();
+        controller.parmArgs(_args);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

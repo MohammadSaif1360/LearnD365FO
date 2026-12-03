@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLProductReceiptPostContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Contract Class 
+/// </summary>
+[DataContract]
+Public class Techno_SLProductReceiptPostContract
+{
+    RefRecId    prStatingRecid;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmPRStagingRecid</Name>
+				<Source><![CDATA[
+    [DataMemberAttribute("PRStagingRecid")]
+    public RefRecId parmPRStagingRecid(RefRecId _prStatingRecid = prStatingRecid)
+    {
+        prStatingRecid = _prStatingRecid;
+        return prStatingRecid;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

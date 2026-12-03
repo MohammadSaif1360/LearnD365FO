@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxService xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLProductReceiptService</Name>
+	<Class>Techno_SLProductReceiptService</Class>
+	<Description>Techno_SLProductReceiptService</Description>
+	<ExternalName>Techno_SLProductReceiptService</ExternalName>
+	<ServiceOperations>
+		<AxServiceOperation>
+			<Name>createProductReceipt</Name>
+			<Method>createProductReceipt</Method>
+			<SubscriberAccessLevel>
+				<Read>Allow</Read>
+			</SubscriberAccessLevel>
+		</AxServiceOperation>
+	</ServiceOperations>
+</AxService>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLTransferJournalOutboundTriggerContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+ /// <summary>
+/// contract class used to pass parameters to the SLTransferJournalOutboundTrigger class when running as a batch   job.  
+ /// </summary>
+[DataContract]
+class Techno_SLTransferJournalOutboundTriggerContract
+{
+    RefRecId stagingRecId;
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmStagingRecId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    ///  contract used to trigger the outbound call in batch, the stagingRecId is used to construct the outbound payload by fetching necessary information from staging table
+    /// </summary>
+    /// <param name = "_stagingRecId"></param>
+    /// <returns></returns>
+    [DataMember('stagingRecId')]
+    public RefRecId parmStagingRecId(RefRecId _stagingRecId = stagingRecId)
+    {
+        stagingRecId = _stagingRecId;
+        return stagingRecId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

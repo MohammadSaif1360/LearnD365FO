@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLAdjustmentJournalPostingOutboundController</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// controller class to for calling the service class to send the outbound callback
+/// </summary>
+class Techno_SLAdjustmentJournalPostingOutboundController extends SysOperationServiceController
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>new</Name>
+				<Source><![CDATA[
+    public void new()
+    {
+        super(classStr(Techno_SLAdjustmentJournalPostingOutboundService),
+            methodStr(Techno_SLAdjustmentJournalPostingOutboundService,postingService),
+            SysOperationExecutionMode::Asynchronous); // default async
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>defaultCaption</Name>
+				<Source><![CDATA[
+    // name of the batch job
+    public ClassDescription defaultCaption()
+    {
+        return "@Technorucs:Techno_322";
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>construct</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Factory method
+    /// </summary>
+    /// <param name = "_mode">The execution mode indicating whether the operation should run synchronously or asynchronously.</param>
+    /// <returns>controller</returns>
+    public static Techno_SLAdjustmentJournalPostingOutboundController construct(SysOperationExecutionMode _mode = SysOperationExecutionMode::Asynchronous)
+    {
+        Techno_SLAdjustmentJournalPostingOutboundController controller = new Techno_SLAdjustmentJournalPostingOutboundController();
+        controller.parmExecutionMode(_mode);
+        return controller;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// main method
+    /// </summary>
+    /// <param name = "_args"></param>
+    public static void main(Args _args)
+    {
+        Techno_SLAdjustmentJournalPostingOutboundController controller;
+
+        controller = Techno_SLAdjustmentJournalPostingOutboundController::construct();
+        controller.parmArgs(_args);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderPostingJournalController</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+///<summary>
+///Controller class for Work Order Journal Posting process.
+///</summary>
+class Techno_WorkOrderPostingJournalController extends SysOperationServiceController
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>new</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Constructs the controller and sets the service class and method.
+    /// </summary>
+    public void new()
+    {
+        super(classStr(Techno_WorkOrderPostingJournalService),
+        methodStr(Techno_WorkOrderPostingJournalService, postingJournal),
+        SysOperationExecutionMode::Asynchronous);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>defaultCaption</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Returns the default caption for the batch journal posting process.
+    /// This caption is displayed in the Batch job form to identify the operation.
+    /// </summary>
+    /// <returns>
+    /// A ClassDescription value representing the batch job caption.
+    /// </returns>
+    public ClassDescription defaultCaption()
+    {
+        return "@Technorucs:Techno278";
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>construct</Name>
+				<Source><![CDATA[
+    /**
+    <summary>
+    Creates and returns a new instance of the controller.
+    </summary>
+    <returns>
+    Techno_WorkOrderPostingJournalController instance.
+    </returns>
+    */
+    public static Techno_WorkOrderPostingJournalController construct(SysOperationExecutionMode _mode = SysOperationExecutionMode::Asynchronous)
+    {
+        Techno_WorkOrderPostingJournalController controller = new Techno_WorkOrderPostingJournalController();
+
+        controller.parmExecutionMode(_mode);
+       
+        return controller;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    /**
+    <summary>
+    Entry point for the controller.
+    Can be used to run from menu item.
+    </summary>
+    <param name="_args">The Args object.</param>
+    */
+    public static void main(Args _args)
+    {
+        Techno_WorkOrderPostingJournalController controller;
+
+        controller = Techno_WorkOrderPostingJournalController::construct();
+        controller.parmArgs(_args);
+
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

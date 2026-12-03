@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLTransferJournalPostService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+class Techno_SLTransferJournalPostService extends SysOperationServiceBase
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>createAndPostTransferJournal</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// method to create and post transfer journal based on the staging table record id passed in the contract. The method will update the staging table record with the journal number and posting result after posting the transfer journal.
+    /// </summary>
+    /// <param name = "contract"></param>
+    public void createAndPostTransferJournal(Techno_SLTransferJournalPostingContract contract)
+    {
+        Techno_SLTransferJournalHeader  stagingHeader;
+        Techno_SLTransferJournalLines   stagingLines;
+        InventJournalTable inventJournalTable;
+        InventJournalTrans inventJournalTrans;
+        InventJournalName inventJournalName;
+        InventDim inventDim;
+        try
+        {
+            select firstonly forupdate stagingHeader
+                where stagingHeader.RecId == contract.parmStagingHeaderRecId();
+            {
+                changecompany(stagingHeader.LegalEntityID)
+                {
+                    ttsbegin;
+                    inventJournalName = InventJournalName::find(stagingHeader.Name);
+                    NumberSeq numberSeq;
+
+                    numberSeq = NumberSeq::newGetNum(InventParameters::numRefInventJournalId());
+
+                    inventJournalTable.clear();
+                    InventJournalTable.initValue();
+
+                    inventJournalTable.JournalType = InventJournalType::Transfer;
+                    inventJournalTable.JournalNameId = stagingHeader.Name;
+                    inventJournalTable.JournalId = numberSeq.num();
+                    inventJournalTable.initFromInventJournalName(inventJournalName);
+                    if(inventJournalTable.validateWrite())
+                    {
+                        inventJournalTable.insert();
+                    }
+                    else
+                    {
+                        str errorMsg = infolog.text();
+                        throw error("@Technorucs:Techno449", errorMsg);
+                    }
+
+                    while select stagingLines
+                        where stagingLines.TransactionId == stagingHeader.TransactionId
+                    {
+                        inventJournalTrans.clear();
+                        inventJournalTrans.initValue();
+                        inventJournalTrans.initFromInventJournalTable(inventJournalTable);
+                        inventJournalTrans.initFromInventTable(InventTable::find(stagingLines.ItemId));
+                        inventJournalTrans.ItemId    = stagingLines.ItemId;
+                        inventJournalTrans.JournalId = inventJournalTable.JournalId;
+                        inventJournalTrans.Qty       = (-1)*stagingLines.Quantity;
+                        inventJournalTrans.modifiedField(fieldNum(InventJournalTrans, Qty));
+                        //inventJournalTrans.Unit      = stagingLines.Unit;
+                        inventJournalTrans.TransDate = DateTimeUtil::getSystemDate(DateTimeUtil::getUserPreferredTimeZone());
+
+                        inventDim.clear();
+                        inventDim.initValue();
+                        inventDim.InventSiteId = stagingLines.FromSite;
+                        inventDim.InventLocationId = stagingLines.FromWarehouse;
+                        inventDim.wMSLocationId = stagingLines.FromLocation;
+                        inventDim = InventDim::findOrCreate(inventDim);
+                        inventJournalTrans.InventDimId = inventDim.inventDimId;
+
+                        inventDim.clear();
+                        inventDim.initValue();
+                        inventDim.InventSiteId = stagingLines.ToSite;
+                        inventDim.InventLocationId = stagingLines.ToWarehouse;
+                        inventDim.wMSLocationId = stagingLines.ToLocation;
+                        inventDim = InventDim::findOrCreate(inventDim);
+                        inventJournalTrans.ToInventDimId = inventDim.inventDimId;
+                        if (inventJournalTrans.validateWrite())
+                        {
+                            inventJournalTrans.insert();
+                        }
+                        else
+                        {
+                            str errorMsg = infolog.text();
+                            throw error("@Technorucs:Techno440", errorMsg);
+                        }
+                    }
+                    //ttscommit;
+                    inventJournalTable::initTotal(inventJournalTable);
+                    inventJournalTable.update();
+
+                    JournalCheckPost  journalPost;
+
+                    /// Post the transfer journal
+                    journalPost = InventJournalCheckPost::newPostJournal(inventJournalTable);
+                    journalPost.parmJournalCheckPostType(JournalCheckPostType::Post);
+                    journalPost.runOperation();
+
+                    ttscommit;
+
+                    inventJournalTable.reread();
+                    if(inventJournalTable.Posted == NoYes::Yes)
+                    {
+                        ttsbegin;
+                        stagingHeader.JournalNumber = inventJournalTable.JournalId;
+                        stagingHeader.Description = inventJournalTable.Description;
+                        stagingHeader.Status = Techno_ProcessStatus::Processed;
+                        stagingHeader.ErrorCode = Techno_ErrorCode::Success;
+                        stagingHeader.Message = "@Technorucs:Techno441";
+                        stagingHeader.update();
+                        ttscommit;
+                    }
+                }
+            }
+        }
+        catch (Exception::Error)
+        {
+            SysInfologEnumerator enumerator;
+            SysInfologMessageStruct msgStruct;
+            Exception exception;
+            str errorStr;
+            Counter i=  0;
+            ++i;
+
+            enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+            while (enumerator.moveNext())
+            {
+                msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                exception = enumerator.currentException();
+                errorStr += msgStruct.message();
+            }
+            ttsbegin;
+            stagingHeader.Status = Techno_ProcessStatus::Failed;
+            stagingHeader.ErrorCode = Techno_ErrorCode::Failure;
+            stagingHeader.Message = errorStr;
+            stagingHeader.update();
+            ttscommit;
+        }
+        catch (Exception::CLRError)
+        {
+            System.Exception netExcepn;
+            netExcepn = CLRInterop::getLastException();
+
+            ttsbegin;
+            stagingHeader.Status = Techno_ProcessStatus::Failed;
+            stagingHeader.ErrorCode = Techno_ErrorCode::Failure;
+            stagingHeader.Message = netExcepn.ToString();
+            stagingHeader.update();
+            ttscommit;        
+        }
+        catch
+        {
+            ttsbegin;
+            stagingHeader.Status = Techno_ProcessStatus::Failed;
+            stagingHeader.ErrorCode = Techno_ErrorCode::Failure;
+            stagingHeader.Message = "@Technorucs:Techno442";
+            stagingHeader.update();
+            ttscommit;
+        }
+        this.sendTransferOutbound(stagingHeader);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>sendTransferOutbound</Name>
+				<Source><![CDATA[
+    private void sendTransferOutbound(Techno_SLTransferJournalHeader header)
+    {
+        Techno_SLTransferJournalOutboundPostingController controller =
+        new Techno_SLTransferJournalOutboundPostingController();
+
+        Techno_SLTransferJournalOutboundTriggerContract contract =
+        controller.getDataContractObject() as Techno_SLTransferJournalOutboundTriggerContract;
+
+        contract.parmStagingRecId(header.RecId);
+        controller.parmshowdialog(false);
+        controller.parmExecutionMode(SysOperationExecutionMode::ReliableAsynchronous);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

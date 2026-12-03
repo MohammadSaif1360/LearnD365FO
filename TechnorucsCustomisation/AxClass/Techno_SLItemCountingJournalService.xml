@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLItemCountingJournalService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Service class to create item counting journal based on the request provided by scatterlink
+/// </summary>
+[SysEntryPointAttribute(true)]
+public class Techno_SLItemCountingJournalService
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>createCountingJournal</Name>
+				<Source><![CDATA[
+    public Techno_SLItemCountingJournalResponse createCountingJournal(
+        Techno_SLItemCountingJournalContract _contract)
+    {
+        Techno_SLItemCountingJournalResponse response = new Techno_SLItemCountingJournalResponse();
+        Techno_SLItemCountingJournalHeaderResponse journalresponse = new Techno_SLItemCountingJournalHeaderResponse();
+        InventJournalTable     inventJournalTable;
+        InventJournalName      inventJournalName;
+        InventItemInventSetup  inventItemInventSetup;
+        InventJournalId        journalId;
+        SysInfologEnumerator   enumerator;
+        SysInfologMessageStruct msgStruct;
+        Exception              exception;
+        str                    errorstr;
+        container              wmsLocation;
+        int                    j;
+        str                    rangeValue = '';
+
+        wmsLocation = str2con(_contract.parmLocation(), ",", false);
+        
+        for (j = 1; j <= conLen(wmsLocation); j++)
+        {
+            rangeValue += (rangeValue ? ',' : '')
+        + queryValue(conPeek(wmsLocation, j));
+        }
+
+        try
+        {
+          changecompany(_contract.parmLegalEntityId())
+          {          
+            ttsbegin;
+
+            errorstr = this.validatePayLoad(_contract);
+            if(errorstr)
+            {
+                response.parmIsSuccess(false);
+                response.parmMessage(errorstr);
+                return response;
+            }           
+            inventJournalName = InventJournalName::find(
+            _contract.parmJournalNameId());
+           
+            inventJournalTable.clear();
+            inventJournalTable.initFromInventJournalName(inventJournalName);
+           
+            inventJournalTable.Description       = _contract.parmDescription();
+            inventJournalTable.InventSiteId      = _contract.parmSite();
+            inventJournalTable.InventLocationId  = _contract.parmWarehouse();
+
+            inventJournalTable.insert();
+           
+            //Creates the journal lines
+            if(inventJournalTable)
+            {
+                InventDimParm       inventdimparm;
+                inventdimparm.InventSiteIdFlag = NoYes::Yes;
+                inventdimparm.InventLocationIdFlag = NoYes::Yes;
+                inventdimparm.WMSLocationIdFlag = NoYes::Yes;
+                inventdimparm.ClosedQtyFlag = NoYes::Yes;
+                ;
+           
+                InventCountCreate inventCountCreate = InventCountCreate::newCountCreate(inventJournalTable.JournalId,DateTimeUtil::getSystemDate(DateTimeUtil:: getUserPreferredTimeZone()),InventJournalTable::journalId2inventDimParm (inventJournalTable.JournalId));
+           
+                inventCountCreate.parmInventDimParm(inventdimparm);
+                  
+                Query query = inventCountCreate.queryRun().query();
+                QueryBuildDataSource qbds = query.dataSourceTable(tablenum(InventDim));
+           
+                qbds.clearRanges();
+           
+                QueryFilter qf_InventSiteId = SysQuery::findOrCreateQueryFilter(query, qbds, fieldstr(InventDim,inventSiteId));
+                qf_InventSiteId.value(queryValue(_contract.parmSite()));
+           
+                QueryFilter qf_InventLocationId = SysQuery::findOrCreateQueryFilter(query, qbds, fieldstr( InventDim,inventLocationId));
+                qf_InventLocationId.value( queryValue(_contract.parmWarehouse()));
+           
+                QueryFilter qf_WMSLocationId = SysQuery::findOrCreateQueryFilter(query, qbds, fieldstr( InventDim,WMSLocationId));
+                qf_WMSLocationId.value(rangeValue);
+                  
+                inventCountCreate.runOperation();
+            }
+
+            this.deleteFromInventJournalTrans(inventJournalTable);
+
+            journalId = inventJournalTable.JournalId;
+            select forupdate inventJournalTable
+                    where inventJournalTable.JournalId == journalId;
+
+            inventJournalTable::initTotal(inventJournalTable);
+            //inventJournalTable.SystemBlocked = NoYes::Yes;
+            inventJournalTable.update();
+
+            ttscommit;
+            journalresponse = this.createResponse(inventJournalTable, _contract);
+           
+            response.parmIsSuccess(true);
+            response.parmMessage("@Technorucs:Techno381");
+            response.parmJournal(journalresponse);
+          }
+        }
+        catch(exception::CLRError)
+        {
+            System.Exception clr;
+            clr = CLRInterop::getLastException();
+            clr = clr.InnerException;
+            
+            errorStr += clr.ToString();
+
+            response.parmIsSuccess(false);
+            response.parmMessage(errorStr);
+        }
+        catch
+        {
+            Counter i;            
+            i = 0;
+            ++i;
+
+            enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+            while (enumerator.moveNext())
+            {
+                msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                exception = enumerator.currentException();
+                errorStr += msgStruct.message();
+            }
+            response.parmIsSuccess(false);
+            response.parmMessage(errorStr);
+        }
+        return response;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validatePayLoad</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Validates the payload send by scatterlink
+    /// </summary>
+    /// <param name = "_contract"></param>
+    /// <returns></returns>
+    public str validatePayLoad(Techno_SLItemCountingJournalContract _contract)
+    {
+        InventDim           inventDim;
+        InventJournalName   inventJournalName;
+        InventSite          inventSite;
+        InventLocation      inventLocation,inventLocation1;
+        InventJournalTrans  inventJournalTrans;
+        InventJournalTable  inventJournalTable;
+        WMSLocation         wmsLocation;
+        str errorstr;
+
+        select firstonly inventJournalName where
+            inventJournalName.JournalNameId == _contract.parmJournalNameId();
+
+        if (!inventJournalName)
+        {
+            errorstr += strFmt("@Technorucs:Techno380",_contract.parmJournalNameId());
+        }
+
+        //site validation
+        inventSite = InventSite::find(_contract.parmSite());
+
+        if(!inventSite)
+        {
+            errorstr += strFmt("@Technorucs:Techno365",_contract.parmSite());
+        }
+
+        inventLocation = InventLocation::find(_contract.parmWarehouse());
+
+        //warehouse validation
+        if(!inventLocation)
+        {
+            errorstr += strFmt("@Technorucs:Techno366",_contract.parmWarehouse());
+        }
+        if(inventLocation && inventSite)
+        {
+            select firstonly inventLocation1
+                where inventLocation1.InventSiteId == _contract.parmSite()
+                &&    inventLocation1.InventLocationId == _contract.parmWarehouse();
+
+            if(!inventLocation1)
+            {
+                errorstr += strFmt("@Technorucs:Techno379",_contract.parmWarehouse(),_contract.parmSite());
+            }
+        }
+
+        // Checks if any journal exists for that location
+        container locations = str2con(_contract.parmLocation(), ",");
+        for(int k=1; k<=conLen(locations); k++)
+        {
+            str location = conPeek(locations,k);
+
+          select firstonly inventDim where 
+              inventDim.InventSiteId        == _contract.parmSite()
+              && inventDim.InventLocationId == _contract.parmWarehouse()
+              && inventDim.wMSLocationId    == location;
+          
+           if(inventDim)
+           {
+              select firstonly inventJournalTable
+                  join inventJournalTrans
+                  where inventJournalTable.JournalId == inventJournalTrans.JournalId    
+                  && inventJournalTrans.InventDimId == inventDim.inventDimId
+                  && inventJournalTable.JournalType == InventJournalType::Count
+                  && inventJournalTable.Posted == NoYes::No;
+              if(inventJournalTable)
+              {
+                  errorstr += strFmt("@Technorucs:Techno378",location,inventJournalTable.JournalId);
+              }
+           }
+           if(!WMSLocation::exist(location, _contract.parmWarehouse()))
+           {
+               errorstr += strFmt("@Technorucs:Techno392", location, _contract.parmWarehouse());
+           }
+        }
+        return errorstr;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>deleteFromInventJournalTrans</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// deletes the journal line for which the items are hold for transaction
+    /// </summary>
+    /// <param name = "_journalTable"></param>
+    public void deleteFromInventJournalTrans(InventJournalTable _journalTable)
+    {
+        InventJournalTrans      inventJournalTrans;
+        InventItemInventSetup   inventItemInventSetup;
+        InventDimId             inventDimIdBlank = InventDim::inventDimIdBlank();
+
+        delete_from inventJournalTrans
+            where inventJournalTrans.JournalId == _journalTable.JournalId
+            exists join inventItemInventSetup
+            where inventItemInventSetup.ItemId == inventJournalTrans.ItemId
+            && inventItemInventSetup.Stopped == NoYes::Yes;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>createResponse</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Sends the response - The journal details with header and lines to scatterlink 
+    /// </summary>
+    /// <param name = "_journalTable"></param>
+    /// <param name = "_contract"></param>
+    /// <returns></returns>
+    public Techno_SLItemCountingJournalHeaderResponse createResponse(InventJournalTable _journalTable,
+    Techno_SLItemCountingJournalContract _contract)
+    {
+        Techno_SLItemCountingJournalHeaderResponse headerResponse = new  Techno_SLItemCountingJournalHeaderResponse();
+
+        InventJournalTrans           inventJournalTrans;
+        InventDim                    inventDim;
+        DefaultDimensionView         defDimView;
+
+        headerResponse.parmJournalId(_journalTable.JournalId);
+        headerResponse.parmDescription(_journalTable.Description);
+        headerResponse.parmSite(_journalTable.InventSiteId);
+        headerResponse.parmWarehouse(_journalTable.InventLocationId);
+        headerResponse.parmCreatedDateTime(DateTimeUtil::toStr(_journalTable.CreatedDateTime));
+        headerResponse.parmTransactionId(_contract.parmTransactionId());
+        
+        while select inventJournalTrans
+            where inventJournalTrans.JournalId == _journalTable.JournalId
+            join inventDim
+            where inventJournalTrans.InventDimId == inventDim.inventDimId
+        {
+            Techno_SLItemCountingJournalLineResponse lineResponse = new
+            Techno_SLItemCountingJournalLineResponse();
+
+            lineResponse.parmLineNumber(inventJournalTrans.LineNum);
+            lineResponse.parmItemId(inventJournalTrans.ItemId);
+            lineResponse.parmLotId(inventJournalTrans.InventTransId);
+            lineResponse.parmSite(inventDim.InventSiteId);
+            lineResponse.parmWarehouse(inventDim.InventLocationId);
+            lineResponse.parmLocation(inventDim.wMSLocationId);
+            lineResponse.parmOnHandQty(inventJournalTrans.InventOnHand);
+            lineResponse.parmCreatedDateTime(DateTimeUtil::toStr(inventJournalTrans.CreatedDateTime));
+
+            //gets the financial dimensions for the journal lines
+            if(inventJournalTrans.DefaultDimension)
+            {
+                while select defDimView
+                where defDimView.DefaultDimension == inventJournalTrans.DefaultDimension
+                {
+                    Techno_SLItemCountingJournalFinancialDimensionResponse fdr = new Techno_SLItemCountingJournalFinancialDimensionResponse();
+
+                    fdr.parmDimName(defDimView.Name);
+                    fdr.parmDimValue(defDimView.DisplayValue);
+                    lineResponse.parmFinancialDimensions().addEnd(fdr);
+                }
+            }
+            headerResponse.parmLines().addEnd(lineResponse);
+        }
+            return headerResponse;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

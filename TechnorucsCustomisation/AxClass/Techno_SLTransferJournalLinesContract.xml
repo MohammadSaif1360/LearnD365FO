@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLTransferJournalLinesContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Lines data contract class for Transfer journal from scatterlink
+/// </summary>
+[DataContract]
+public class Techno_SLTransferJournalLinesContract
+{
+    ItemId              itemId;
+    InventSiteId        fromSite,toSite;
+    InventLocationId    fromWarehouse,toWarehouse;
+    WMSLocationId       fromLocation,toLocation;
+    real                qty;
+    str                 unit;
+    guid                transactionId;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmItemId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the ItemId
+    /// </summary>
+    /// <param name = "_itemId">_itemId</param>
+    /// <returns>itemId</returns>
+    [DataMember("ItemId")]
+    public ItemId parmItemId(ItemId _itemId = itemId)
+    {
+        itemId = _itemId;
+        return itemId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmFromSite</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the From Site
+    /// </summary>
+    /// <param name = "_fromSite">_fromSite</param>
+    /// <returns>fromSite</returns>
+    [DataMember("FromSite")]
+    public InventSiteId parmFromSite(InventSiteId _fromSite = fromSite)
+    {
+        fromSite = _fromSite;
+        return fromSite;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmToSite</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the To Site
+    /// </summary>
+    /// <param name = "_toSite">_toSite</param>
+    /// <returns>toSite</returns>
+    [DataMember("ToSite")]
+    public InventSiteId parmToSite(InventSiteId _toSite = toSite)
+    {
+        toSite = _toSite;
+        return toSite;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmFromWarehouse</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the From Warehouse
+    /// </summary>
+    /// <param name = "_fromWarehouse">_fromWarehouse</param>
+    /// <returns>fromWarehouse</returns>
+    [DataMember("FromWarehouse")]
+    public InventLocationId parmFromWarehouse(InventLocationId _fromWarehouse = fromWarehouse)
+    {
+        fromWarehouse = _fromWarehouse;
+        return fromWarehouse;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmToWarehouse</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the To Warehouse
+    /// </summary>
+    /// <param name = "_toWarehouse">_toWarehouse</param>
+    /// <returns>toWarehouse</returns>
+    [DataMember("ToWarehouse")]
+    public InventLocationId parmToWarehouse(InventLocationId _toWarehouse = toWarehouse)
+    {
+        toWarehouse = _toWarehouse;
+        return toWarehouse;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmFromLocation</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the From Location
+    /// </summary>
+    /// <param name = "_fromLocation">_fromLocation</param>
+    /// <returns>fromLocation</returns>
+    [DataMember("FromLocation")]
+    public WMSLocationId parmFromLocation(WMSLocationId _fromLocation = fromLocation)
+    {
+        fromLocation = _fromLocation;
+        return fromLocation;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmToLocation</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the To Location
+    /// </summary>
+    /// <param name = "_toLocation">_toLocation</param>
+    /// <returns>toLocation</returns>
+    [DataMember("ToLocation")]
+    public WMSLocationId parmToLocation(WMSLocationId _toLocation = toLocation)
+    {
+        toLocation = _toLocation;
+        return toLocation;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmQty</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the Quantity
+    /// </summary>
+    /// <param name = "_qty">_qty</param>
+    /// <returns>qty</returns>
+    [DataMember("Quantity")]
+    public real parmQty(real _qty = qty)
+    {
+        qty = _qty;
+        return qty;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmUnit</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the Unit
+    /// </summary>
+    /// <param name = "_unit">_unit</param>
+    /// <returns>unit</returns>
+    [DataMember("Unit")]
+    public str parmUnit(str _unit = unit)
+    {
+        unit = _unit;
+        return unit;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the TransactionId
+    /// </summary>
+    /// <param name = "_transactionId">_transactionId</param>
+    /// <returns>transactionId</returns>
+    [DataMember("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

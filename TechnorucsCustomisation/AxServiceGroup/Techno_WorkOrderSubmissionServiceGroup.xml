@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxServiceGroup xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderSubmissionServiceGroup</Name>
+	<Services>
+		<AxServiceGroupService>
+			<Name>Techno_WorkOrderSubmissionService</Name>
+			<Service>Techno_WorkOrderSubmissionService</Service>
+		</AxServiceGroupService>
+	</Services>
+</AxServiceGroup>

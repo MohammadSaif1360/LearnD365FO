@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxFormExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V6">
+	<Name>PurchCopying.TechnorucsCustomisation</Name>
+	<ControlModifications />
+	<Controls>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControl23glq4141</Name>
+			<FormControl xmlns=""
+				i:type="AxFormCheckBoxControl">
+				<Name>Technorucs_UserSpecific</Name>
+				<HelpText>User</HelpText>
+				<Type>CheckBox</Type>
+				<Visible>No</Visible>
+				<FormControlExtension
+					i:nil="true" />
+				<Label>User specific</Label>
+			</FormControl>
+			<Parent>General</Parent>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControl2tp2z3au1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>PurchTable_PurchId</Name>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>PurchId</DataField>
+				<DataSource>PurchTable</DataSource>
+			</FormControl>
+			<Parent>PurchLinesGrid</Parent>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControlbtpl1zgj1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>PurchTable_createdBy</Name>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>createdBy</DataField>
+				<DataSource>PurchTable</DataSource>
+			</FormControl>
+			<Parent>PurchLinesGrid</Parent>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControlu5ezedwh1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>PurchTable_OrderAccount1</Name>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>OrderAccount</DataField>
+				<DataSource>PurchTable</DataSource>
+			</FormControl>
+			<Parent>PurchLinesGrid</Parent>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControl2vx4gbne1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormComboBoxControl">
+				<Name>PurchTable_PurchStatus</Name>
+				<Type>ComboBox</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>PurchStatus</DataField>
+				<DataSource>PurchTable</DataSource>
+				<Items />
+			</FormControl>
+			<Parent>PurchLinesGrid</Parent>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControlsh1vgpfm1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormDateControl">
+				<Name>PurchTable_ConfirmedDlv</Name>
+				<Type>Date</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>ConfirmedDlv</DataField>
+				<DataSource>PurchTable</DataSource>
+			</FormControl>
+			<Parent>PurchLinesGrid</Parent>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControlpf2mfimu1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormDateControl">
+				<Name>PurchTable_DeliveryDate</Name>
+				<Type>Date</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>DeliveryDate</DataField>
+				<DataSource>PurchTable</DataSource>
+			</FormControl>
+			<Parent>PurchLinesGrid</Parent>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControlitiu1di01</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>PurchTable_dataAreaId</Name>
+				<AllowEdit>No</AllowEdit>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>dataAreaId</DataField>
+				<DataSource>PurchTable</DataSource>
+			</FormControl>
+			<Parent>PurchHeadingGrid</Parent>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControlqrfyavwy1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>PurchTable_createdBy1</Name>
+				<HelpText>       </HelpText>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>createdBy</DataField>
+				<DataSource>PurchTable</DataSource>
+			</FormControl>
+			<Parent>PurchHeadingGrid</Parent>
+		</AxFormExtensionControl>
+	</Controls>
+	<DataSourceModifications />
+	<DataSourceReferences />
+	<DataSources />
+	<Parts />
+	<PropertyModifications />
+</AxFormExtension>

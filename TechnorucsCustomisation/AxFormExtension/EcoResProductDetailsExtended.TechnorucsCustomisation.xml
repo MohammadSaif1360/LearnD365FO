@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxFormExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V6">
+	<Name>EcoResProductDetailsExtended.TechnorucsCustomisation</Name>
+	<ControlModifications />
+	<Controls>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControlan2fsd431</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>InventTable_Techno_ExternalId</Name>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>Techno_ExternalId</DataField>
+				<DataSource>InventTable</DataSource>
+			</FormControl>
+			<Parent>HeaderGrid</Parent>
+			<PositionType>AfterItem</PositionType>
+			<PreviousSibling>EcoResProduct_ServiceType</PreviousSibling>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControl24c5wg1a1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormComboBoxControl">
+				<Name>InventTable_Techno_CriticalSpares</Name>
+				<Type>ComboBox</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>Techno_CriticalSpares</DataField>
+				<DataSource>InventTable</DataSource>
+				<Items />
+			</FormControl>
+			<Parent>HeaderGrid</Parent>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControl5tjddlyn1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormComboBoxControl">
+				<Name>InventTable_Techno_CriticalSpares1</Name>
+				<Type>ComboBox</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>Techno_CriticalSpares</DataField>
+				<DataSource>InventTable</DataSource>
+				<Items />
+			</FormControl>
+			<Parent>TabPageInventory</Parent>
+		</AxFormExtensionControl>
+	</Controls>
+	<DataSourceModifications />
+	<DataSourceReferences />
+	<DataSources />
+	<Parts />
+	<PropertyModifications />
+</AxFormExtension>

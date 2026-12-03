@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxService xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLItemCountingJournalService</Name>
+	<Class>Techno_SLItemCountingJournalService</Class>
+	<Description>RFID item counting journal creation service</Description>
+	<ExternalName>Techno_SLItemCountingJournalService</ExternalName>
+	<ServiceOperations>
+		<AxServiceOperation>
+			<Name>createCountingJournal</Name>
+			<Method>createCountingJournal</Method>
+			<SubscriberAccessLevel>
+				<Read>Allow</Read>
+			</SubscriberAccessLevel>
+		</AxServiceOperation>
+	</ServiceOperations>
+</AxService>

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderCreationService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Class responsible for work order creation.
+/// </summary>
+public class Techno_WorkOrderCreationService
+{ 
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>createWorkOrderHeader</Name>
+				<Source><![CDATA[
+    ///<summary>
+    /// Processes the work order creation request.
+    /// </summary>
+    /// <param name="_request">The work order creation request contract.</param>
+    /// <returns>The work order creation response contract.</returns>
+    public Techno_WorkOrderCreationResponseContract createWorkOrderHeader(Techno_WorkOrderCreationRequestContract _request)
+    {
+        Techno_WorkOrderCreationResponseContract response = new Techno_WorkOrderCreationResponseContract();
+
+        Techno_WorkOrderStagingHeader stagingHeader,stagingHeaderUpdate;
+        NumberSequenceReference             numberSequenceReference =  EntAssetParameters::numRefWorkOrderId();
+        NumberSeq                           numberSeq;
+        
+        SysInfologEnumerator                enumerator;
+        SysInfologMessageStruct             msgStruct;
+        Exception                           exception;
+        str                                 errorStr;
+        Counter                             i;
+
+        try
+        {
+           
+            errorStr = this.validatePayload(_request);
+            if (errorStr)
+            {
+                response.parmWorkOrderNumber();
+                response.parmLegalEntity(_request.parmLegalEntity());
+                response.parmTransactionId(_request.parmTransactionId());
+                response.parmIsSuccess(false);
+                response.parmMessage(errorStr);
+                return response;
+            }
+
+            ttsbegin;
+            EntAssetWorkOrderTable              assetWorkOrderTable,assetWorkOrder;
+            EntAssetWorkOrderType               assetWorkOrderType;
+
+            if (numberSequenceReference.NumberSequenceId)
+            {
+                numberSeq = NumberSeq::newGetNum(numberSequenceReference);
+
+            }
+
+            assetWorkOrderTable.clear();
+            assetWorkOrderTable.initValue();
+            assetWorkOrderTable.WorkOrderId = numberSeq.num();
+
+            select firstonly WorkOrderTypeId from assetWorkOrderType
+            where assetWorkOrderType.WorkOrderTypeId == _request.parmWorkOrderType();
+                
+            assetWorkOrderTable.WorkOrderType = assetWorkOrderType.RecId;
+            assetWorkOrderTable.Description   = _request.parmDescription();
+            assetWorkOrderTable.ActualStart = DateTimeUtil::applyTimeZoneOffset(
+                    DateTimeUtil::utcNow(),
+                    DateTimeUtil::getUserPreferredTimeZone());
+            assetWorkOrderTable.ServiceLevel  = EntAssetObjectServiceLevel::getServiceLevel(assetWorkOrderTable.RecId,assetWorkOrderTable.WorkOrderType);
+            if(assetWorkOrderTable.validateWrite())
+            {
+                assetWorkOrderTable.insert();
+            }
+            numberSeq.used();
+            ttscommit;
+                      
+
+            response.parmWorkOrderNumber(assetWorkOrderTable.WorkOrderId);
+            response.parmLegalEntity(_request.parmLegalEntity());
+            response.parmTransactionId(_request.parmTransactionId());
+            response.parmIsSuccess(true);
+            response.parmMessage("@Technorucs:Techno_299");
+                       
+        }
+        catch (Exception::Error)
+        {
+            ttsabort;
+            ++i;
+
+            enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+            while (enumerator.moveNext())
+            {
+                msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                exception = enumerator.currentException();
+                errorStr += msgStruct.message();
+            }
+                        
+            response.parmWorkOrderNumber();
+            response.parmLegalEntity(_request.parmLegalEntity());
+            response.parmTransactionId(_request.parmTransactionId());
+            response.parmIsSuccess(false);
+            response.parmMessage(errorStr);
+        }
+        catch (Exception::CLRError)
+        {
+            ttsabort;
+            System.Exception netExcepn;
+            netExcepn = CLRInterop::getLastException();
+            
+            response.parmWorkOrderNumber();
+            response.parmLegalEntity(_request.parmLegalEntity());
+            response.parmTransactionId(_request.parmTransactionId());
+            response.parmIsSuccess(false);
+            response.parmMessage(netExcepn.ToString());
+        }
+        catch
+        {
+           
+            enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+            while (enumerator.moveNext())
+            {
+                msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                exception = enumerator.currentException();
+                errorStr += msgStruct.message();
+            }
+            response.parmWorkOrderNumber();
+            response.parmLegalEntity(_request.parmLegalEntity());
+            response.parmTransactionId(_request.parmTransactionId());
+            response.parmIsSuccess(false);
+            response.parmMessage(errorStr);
+        }
+        return response;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validatePayload</Name>
+				<Source><![CDATA[
+    /// <summary>
+    ///  This method validates the payload while inserting data into table
+    /// </summary>
+    /// <param name = "_request">Contract class </param>
+    /// <returns> returnsn str message</returns>
+    public str validatePayload(Techno_WorkOrderCreationRequestContract _request)
+    {
+        str                     errorStr;
+        EntAssetWorkOrderType    assetWorkOrderType;
+
+        if (!_request.parmLegalEntity())
+        {
+            errorStr += "@Technorucs:Techno252";
+        }
+        if (!_request.parmDescription())
+        {
+            errorStr += "@Technorucs:Techno253";
+        }
+        if (!_request.parmTransactionId())
+        {
+            errorStr += "@Technorucs:Techno255";
+        }
+        if(Techno_WorkOrderStagingHeader::find(_request.parmTransactionId()))
+        {
+            errorStr += "@Technorucs:Techno_336";
+        }
+
+        if (!_request.parmWorkOrderType())
+        {
+            errorStr += "@Technorucs:Techno256";
+        }
+        
+        select firstonly WorkOrderTypeId from assetWorkOrderType
+                where assetWorkOrderType.WorkOrderTypeId == _request.parmWorkOrderType();
+        if (!assetWorkOrderType)
+        {
+            errorStr +=strFmt("@Technorucs:Techno_300",
+                           _request.parmWorkOrderType());
+        }
+
+        return errorStr;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

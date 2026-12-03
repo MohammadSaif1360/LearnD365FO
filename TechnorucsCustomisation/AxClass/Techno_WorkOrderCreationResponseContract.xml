@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderCreationResponseContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract class used to send Work Order creation response to Scatterlink.
+/// </summary>
+[DataContract]
+class Techno_WorkOrderCreationResponseContract
+{
+    DataAreaId          legalEntity;
+    EntAssetWorkOrderID workOrderNumber;
+    guid                transactionId;
+    boolean             isSuccess;
+    str                 message;
+    
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntity</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the legal entity in which the work order was created.
+    /// </summary>
+    /// <param name="_legalEntity">The company account identifier.</param>
+    /// <returns>The legal entity value.</returns>
+    [DataMemberAttribute("LegalEntity")]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWorkOrderNumber</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the created work order number.
+    /// </summary>
+    /// <param name="_workOrderNumber">The work order identifier.</param>
+    /// <returns>The work order number.</returns>
+    [DataMemberAttribute("WorkOrderNumber")]
+    public EntAssetWorkOrderID parmWorkOrderNumber(EntAssetWorkOrderID _workOrderNumber = workOrderNumber)
+    {
+        workOrderNumber = _workOrderNumber;
+        return workOrderNumber;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the external transaction identifier.
+    /// </summary>
+    /// <param name="_transactionId">The unique transaction GUID.</param>
+    /// <returns>The transaction identifier.</returns>
+    [DataMemberAttribute("TransactionId")]
+    public guid parmTransactionId(guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmIsSuccess</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets whether the operation was successful.
+    /// </summary>
+    /// <param name = "_isSuccess">The message text representing the result or status of the product receipt.</param>
+    /// <returns>Returns the message text associated with the current record.</returns>
+    [DataMember('IsSuccess')]
+    public boolean parmIsSuccess(boolean _isSuccess = isSuccess)
+    {
+        isSuccess = _isSuccess;
+        return isSuccess;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmMessage</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the response message (Success or Failure).
+    /// </summary>
+    /// <param name = "_message">The message text representing the result or status of the product receipt.</param>
+    /// <returns>Returns the message text associated with the current record.</returns>
+    [DataMember('Message')]
+    public str parmMessage(str _message = message)
+    {
+        message = _message;
+        return message;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

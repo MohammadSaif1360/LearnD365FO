@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_AddPRToPOService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+public class Techno_AddPRToPOService
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>addPRLineToPO</Name>
+				<Source><![CDATA[
+    public static void addPRLineToPO(
+        PurchReqLine _prLine,
+        PurchTable  _poHeader)
+    {
+        PurchLine poLine;
+        InventDim inventDim;
+        PurchReqTable prTable;
+
+        PurchLineForeignTradeCategory purchLineForeignTradeCategory;
+        prTable = PurchReqTable::find(_prLine.PurchReqTable);
+
+        ttsbegin;
+
+        // Allow editing Approved PO
+        if (_poHeader.DocumentState == VersioningDocumentState::Approved)
+        {
+            _poHeader.selectForUpdate(true);
+            _poHeader.DocumentState = VersioningDocumentState::Draft;
+            _poHeader.update();
+        }
+
+        inventDim = InventDim::find(_prLine.InventDimId);
+        
+        poLine.clear();
+        poLine.initValue();
+        poLine.initFromPurchTable(_poHeader);
+        if (_prLine.ItemId)
+        {
+            poLine.InventDimId = inventDim.InventDimId;
+            poLine.ItemId = _prLine.ItemId;
+            poLine.modifiedField(fieldNum(PurchLine, ItemId));
+        }
+        if(!_prLine.ItemId)
+        {
+            poLine.ProcurementCategory = _prLine.ProcurementCategory;
+            poLine.modifiedField(fieldNum(PurchLine, ProcurementCategory));
+            //poLine.HSTranslationDescription =
+            //    _prLine.HSTranslationDescription;
+            //poLine.HSCategory =
+            //    _prLine.HSCategory;
+        }
+        poLine.PurchReqId = prTable.PurchReqId;
+        poLine.PurchQty   = _prLine.PurchQty;
+        poLine.PurchUnit  =
+            UnitOfMeasure::find(_prLine.PurchUnitOfMeasure).Symbol;
+
+        poLine.PurchPrice = _prLine.PurchPrice;
+        poLine.PriceUnit  = _prLine.PriceUnit;
+
+        poLine.DefaultDimension = _prLine.DefaultDimension;
+        poLine.LineAmount = _prLine.LineAmount;
+        poLine.calcLineAmount();
+
+        poLine.createLine(
+                NoYes::Yes,
+                NoYes::Yes,
+                NoYes::Yes,
+                NoYes::Yes,
+                NoYes::Yes,
+                NoYes::Yes
+            );
+
+        if(!poLine.ItemId)
+        {
+            purchLineForeignTradeCategory.clear();
+            purchLineForeignTradeCategory.initFromPurchLine(poLine);
+            purchLineForeignTradeCategory.insert();
+        }
+
+        // =========================
+        // CLOSE PR LINE
+        // =========================
+        _prLine.selectForUpdate(true);
+        _prLine.PurchLineCreated = NoYes::Yes;
+        _prLine.RequisitionStatus = PurchReqRequisitionStatus::Closed;
+        _prLine.update();
+
+        ttscommit;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>closePRHeaderIfRequired</Name>
+				<Source><![CDATA[
+    public static void closePRHeaderIfRequired(RecId _prHeaderRecId)
+    {
+        PurchReqLine  openLine;
+        PurchReqTable prHeader;
+
+        select firstOnly RecId from openLine
+        where openLine.PurchReqTable == _prHeaderRecId
+           && openLine.RequisitionStatus != PurchReqRequisitionStatus::Closed;
+
+        if (!openLine)
+        {
+            select forUpdate prHeader
+            where prHeader.RecId == _prHeaderRecId;
+
+            if (prHeader &&
+                prHeader.RequisitionStatus != PurchReqRequisitionStatus::Closed)
+            {
+                prHeader.RequisitionStatus =
+                    PurchReqRequisitionStatus::Closed;
+                prHeader.update();
+            }
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_PurchCopyingFrom_PurchReqTable_C_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// purch copying
+/// </summary>
+[ExtensionOf(classStr(PurchCopyingForm_PurchReqTable))]
+final class Tech_PurchCopyingFrom_PurchReqTable_C_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>purchReqTable_ds_executeQuery</Name>
+				<Source><![CDATA[
+    public void purchReqTable_ds_executeQuery(FormDataSource _purchReqTable_DS)
+    {
+        PurchParameters      purchParameters = PurchParameters::find();
+        QueryBuildDataSource qbds;
+        QueryBuildRange      qbr;
+
+ //
+        next purchReqTable_ds_executeQuery(_purchReqTable_DS);
+
+        if (purchParameters.CopyLinesScope == Tech_CopyLinesScope::AllUsers)
+        {
+            _purchReqTable_DS.query().dataSourceTable(tableNum(PurchReqTable)).addRange(fieldnum(PurchReqTable, Originator)).value(SysQuery::valueNot(HcmWorker::userId2Worker(curuserid())));
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxService xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderSubmissionService</Name>
+	<Class>Techno_WorkOrderSubmissionService</Class>
+	<Description>Techno_WorkOrderSubmissionService</Description>
+	<ExternalName>Techno_WorkOrderSubmissionService</ExternalName>
+	<ServiceOperations>
+		<AxServiceOperation>
+			<Name>createWorkOrderSubmission</Name>
+			<Method>createWorkOrderSubmission</Method>
+			<SubscriberAccessLevel>
+				<Read>Allow</Read>
+			</SubscriberAccessLevel>
+		</AxServiceOperation>
+	</ServiceOperations>
+</AxService>

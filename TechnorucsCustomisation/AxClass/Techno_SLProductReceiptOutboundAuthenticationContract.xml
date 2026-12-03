@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLProductReceiptOutboundAuthenticationContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract for Authentication of outbound product receipt .
+/// </summary>
+/// <remarks>
+/// This contract is used for Authentication
+/// to external systems via AIF.
+/// </remarks>
+[DataContract]
+class Techno_SLProductReceiptOutboundAuthenticationContract
+{
+    str    publicKey;
+    str    secretKey;
+    str    baseURL;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmpublicKey</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets publicKey
+    /// </summary>
+    /// <param name = "_publicKey">publicKey</param>
+    /// <returns>publicKey</returns>
+    [DataMemberAttribute("PublicKey")]
+    public str parmpublicKey(str _publicKey = publicKey)
+    {
+        publicKey = _publicKey;
+        return publicKey;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmsecretKey</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the secretKey
+    /// </summary>
+    /// <param name = "_secretKey">secretKey</param>
+    /// <returns>secretKey</returns>
+    [DataMemberAttribute("SecretKey")]
+    public str parmsecretKey(str _secretKey = secretKey)
+    {
+        secretKey = _secretKey;
+        return secretKey;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmbaseURL</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the baseURL
+    /// </summary>
+    /// <param name = "_baseURL">BaseURL</param>
+    /// <returns>baseURL</returns>
+    [DataMemberAttribute("BaseURL")]
+    public str parmbaseURL(str _baseURL = baseURL)
+    {
+        baseURL = _baseURL;
+        return baseURL;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

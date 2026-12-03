@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLItemCountingPostingOutboundPostingContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// contract class for sending outbound callback for itemcounting
+/// </summary>
+[DataContract]
+class Techno_SLItemCountingPostingOutboundPostingContract
+{
+    str                     journalNameId;
+    guid                    transactionId;
+    Techno_ProcessStatus    status;
+    str                     message;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmJournalNameId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the journal name ID.
+    /// </summary>
+    /// <param name = "_journalNameId"></param>
+    /// <returns></returns>
+    [DataMemberAttribute("JournalId")]
+    public str parmJournalNameId(str _journalNameId = journalNameId)
+    {
+        journalNameId = _journalNameId;
+        return journalNameId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmStatus</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the process status of the journal posting which will be sent back to scatterlink
+    /// </summary>
+    /// <param name = "_status"></param>
+    /// <returns></returns>
+    [DataMemberAttribute("Status")]
+    public Techno_ProcessStatus parmStatus(Techno_ProcessStatus _status = status)
+    {
+        status = _status;
+        return status;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmMessage</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the message associated with the journal posting.
+    /// </summary>
+    /// <param name = "_message"></param>
+    /// <returns></returns>
+    [DataMemberAttribute("Message")]
+    public str parmMessage(str _message = message)
+    {
+        message = _message;
+        return message;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the transaction ID associated with the journal posting.
+    /// </summary>
+    /// <param name = "_transactionId"></param>
+    /// <returns></returns>
+    [DataMemberAttribute("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

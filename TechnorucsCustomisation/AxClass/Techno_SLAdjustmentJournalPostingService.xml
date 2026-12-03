@@ -1,0 +1,461 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLAdjustmentJournalPostingService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Service class responsible for inserting data into staging tables
+/// </summary>
+[SysEntryPointAttribute(true)]
+public class Techno_SLAdjustmentJournalPostingService
+{
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>insertJournal</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Inserts Journal data into tables
+    /// </summary>
+    /// <param name = "countingJournal"></param>
+    /// <returns></returns>
+    public Techno_SLAdjustmentJournalResponse insertJournal(Techno_SLAdjustmentJournalPostingHeaderContract  _adjustmentHeaderContract)
+    {
+        Techno_SLAdjustmentJournalResponse response = new Techno_SLAdjustmentJournalResponse();
+        Techno_SLAdjustmentJournalPostingHeader     journalHeader;
+        Techno_SLAdjustmentJournalPostingLines      journalLines;
+        SysInfologEnumerator                        enumerator;
+        SysInfologMessageStruct                     msgStruct;
+        Exception                                   exception;
+        str                                         errorstr;
+        DimensionDefault                            defaultDimension;
+        str                                         displayValues;
+        
+        
+        try
+        {
+            ttsBegin;
+            errorStr = this.validatePayload(_adjustmentHeaderContract);
+
+            if (errorStr)
+            {
+                response.parmIsSuccess(false);
+                response.parmMessage(errorStr);
+                return response;
+            }
+            journalHeader.clear();
+            journalHeader.LegalEntityID    =    _adjustmentHeaderContract.parmLegalEntity();
+            journalHeader.JournalId        =    _adjustmentHeaderContract.parmJournalId();
+            journalHeader.Name             =    _adjustmentHeaderContract.parmJournalName();
+            journalHeader.Description      =     InventJournalName::find(journalHeader.Name).Description;
+            journalHeader.TransactionID    =    _adjustmentHeaderContract.parmTransactionId();
+            journalHeader.insert();
+
+            RecordInsertList insertList = new RecordInsertList(tableNum(Techno_SLAdjustmentJournalPostingLines));
+            ListEnumerator linesEnum = _adjustmentHeaderContract.parmLines().getEnumerator();
+            Techno_SLAdjustmentJournalPostingLinesContract lines;
+
+            int lineNum = 1;
+            while (linesEnum.moveNext())
+            {
+                lines = linesEnum.current();
+                errorstr = this.validateLinePayload(lines,lineNum,_adjustmentHeaderContract.parmTransactionId());
+                if(errorstr)
+                {
+                    response.parmIsSuccess(false);
+                    response.parmMessage(errorStr);
+                    return response;
+                }
+                journalLines.clear();
+                journalLines.StagingHeaderRecId = journalHeader.RecId;
+                journalLines.ItemId             = lines.parmItemId();
+                journalLines.InventSiteId       = lines.parmSite();
+                journalLines.InventLocationId   = lines.parmWarehouse();
+                journalLines.wMSLocationId      = lines.parmLocation();
+                journalLines.Qty                = lines.parmQty();
+                journalLines.Unit               = lines.parmUnit();
+                [defaultDimension,displayValues]   = this.getDimensionDefault(lines.parmFinancialDimensions());
+                journalLines.DefaultDimension   = defaultDimension;
+                journalLines.FinancialDimension = displayValues;
+                journalLines.TransactionID      = lines.parmTransactionId();
+                insertList.add(journalLines);
+                
+                lineNum++;
+            }
+            insertList.insertDatabase();
+            ttscommit;
+
+            //Creates the attachement in staging table
+            ListEnumerator attachmentEnum = _adjustmentHeaderContract.parmAttachment().getEnumerator();
+            Techno_SLItemCountingPostingAttachmentContract attachment;
+            while(attachmentEnum.moveNext())
+            {
+                attachment = attachmentEnum.current();
+                this.createAttachment(journalHeader, attachment.parmData(), attachment.parmFilename(), attachment.parmContentType());
+            }
+            
+            response.parmIsSuccess(true);
+            response.parmMessage("@Technorucs:Techno_317");
+
+            //calls the controller for creation & posting adjustment journal
+            if(journalHeader.RecId != 0)
+            {
+                Techno_SLAdjustmentJournalCreationController controller = new Techno_SLAdjustmentJournalCreationController();
+                Techno_SLAdjustmentJournalCreationContract contract = controller.getDataContractObject() as Techno_SLAdjustmentJournalCreationContract;
+                contract.parmStagingHeaderRecId(journalHeader.RecId);
+                controller.parmShowDialog(false);
+                controller.parmExecutionMode(SysOperationExecutionMode::ReliableAsynchronous);
+                
+                controller.startOperation();
+            }
+
+        }
+        catch (Exception::Error)
+        {
+            ttsabort;
+            int i = 0;
+            ++i;
+
+            enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+            while (enumerator.moveNext())
+            {
+                msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                exception = enumerator.currentException();
+                errorStr += msgStruct.message();
+            }
+
+            response.parmIsSuccess(false);
+            response.parmMessage(errorStr);
+        }
+        catch(exception::CLRError)
+        {
+            ttsabort;
+            System.Exception clr;
+            clr = CLRInterop::getLastException();
+            clr = clr.InnerException;
+            
+            errorStr += clr.ToString();
+
+            response.parmIsSuccess(false);
+            response.parmMessage(errorStr);
+        }
+        catch
+        {
+            ttsabort;          
+            int i = 0;
+            ++i;
+
+            enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+            while (enumerator.moveNext())
+            {
+                msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                exception = enumerator.currentException();
+                errorStr += msgStruct.message() + "@Technorucs:Techno127";
+            }
+
+            response.parmIsSuccess(false);
+            response.parmMessage(errorStr);
+        }
+        return response;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validatePayload</Name>
+				<Source><![CDATA[
+    /// <summary>
+    ///  This method validates the payload while inserting data into table
+    /// </summary>
+    /// <param name = "_productReceiptHeader">Contract class </param>
+    /// <returns>returnsn str message</returns>
+    public str validatePayload(Techno_SLAdjustmentJournalPostingHeaderContract _adjustmentJournalHeaderContract)
+    {
+        str                 errorStr;
+        InventJournalName   inventJournalName;
+            
+        if (!_adjustmentJournalHeaderContract.parmLegalEntity())
+        {
+            errorStr += "@Technorucs:Techno252";
+        }
+
+        if(!_adjustmentJournalHeaderContract.parmJournalName())
+        {
+            errorStr += "@Technorucs:Techno_309";
+        }
+                
+        if (!_adjustmentJournalHeaderContract.parmTransactionId())
+        {
+            errorStr += "@Technorucs:Techno255";
+        }
+
+        select firstonly inventJournalName
+            where inventJournalName.JournalNameId == _adjustmentJournalHeaderContract.parmJournalName();
+        if (!inventJournalName)
+        {
+            errorstr += strFmt("@Technorucs:Techno_323",_adjustmentJournalHeaderContract.parmJournalName());
+        }
+        return errorStr;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validateLinePayload</Name>
+				<Source><![CDATA[
+    /// <summary>
+    ///  This method validates line payload while inserting data into table
+    /// </summary>
+    /// <param name = "_productReceiptHeader">Contract class </param>
+    /// <returns>returnsn str message</returns>
+    public str validateLinePayload(Techno_SLAdjustmentJournalPostingLinesContract _lines,int _lineNum,guid _headerTransactionId)
+    {
+        str                 errorStr;
+        InventLocation      inventLocation;
+
+        if(_lines.parmTransactionId() != _headerTransactionId)
+        {
+            errorStr +=strFmt("@Technorucs:Techno_332", _lineNum);
+        }
+       
+        if(!_lines.parmItemId())
+        {
+            errorstr += strFmt("@Technorucs:Techno_310", _lineNum);
+        }
+        if(!InventTable::exist(_lines.parmItemId()))
+        {
+            errorstr += strFmt("@Technorucs:Techno_325",_lines.parmItemId(), _lineNum);
+        }
+        if(!_lines.parmSite())
+        {
+            errorstr += strFmt("@Technorucs:Techno_312", _lineNum);
+        }
+        if(!_lines.parmWarehouse())
+        {
+            errorstr += strFmt("@Technorucs:Techno_313", _lineNum);
+        }
+        if(!_lines.parmLocation())
+        {
+            errorstr += strFmt("@Technorucs:Techno_311", _lineNum);
+        }
+        //if(!_lines.parmQty())
+        //{
+        //    errorstr += strFmt("@Technorucs:Techno_314", _lineNum);
+        //}
+        if(!_lines.parmUnit())
+        {
+            errorstr += strFmt("@Technorucs:Techno_315", _lineNum);
+        }
+        if(!_lines.parmFinancialDimensions())
+        {
+            errorstr += strFmt("@Technorucs:Techno_316", _lineNum);
+        }
+
+        if(!this.validatesite(_lines.parmSite()))
+        {
+            errorStr +=strFmt("@Technorucs:Techno_327",_lines.parmSite(),_lineNum);
+        }
+                    
+        if(!this.validateWarehouse(_lines.parmWarehouse()))
+        {
+            errorStr +=strFmt("@Technorucs:Techno_328",_lines.parmWarehouse(),_lineNum);
+        }
+            
+        if(!this.validateWarehouseLocation(_lines.parmLocation(),_lines.parmWarehouse()))
+        {
+            errorStr +=strFmt("@Technorucs:Techno_329",_lines.parmLocation(),_lines.parmWarehouse(),_lineNum);
+        }
+
+        select firstonly inventLocation
+                where inventLocation.InventSiteId == _lines.parmSite()
+                &&    inventLocation.InventLocationId == _lines.parmWarehouse();
+        if(!inventLocation)
+        {
+            errorstr += strFmt("@Technorucs:Techno_326",_lines.parmWarehouse(),_lines.parmSite(),_lineNum);
+        }
+
+        return errorStr;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validateWarehouse</Name>
+				<Source><![CDATA[
+    //validate active warehouse or not and valus is vaild or not
+    private boolean validateWarehouse(InventLocationId _warehouseIdValue)
+    {
+        boolean     isValid = true;
+    
+        if (!InventLocation::find(_warehouseIdValue))
+        {
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validateWarehouseLocation</Name>
+				<Source><![CDATA[
+    //validates location is active or not and valid warehouse or not
+    private boolean validateWarehouseLocation(WMSLocationId _wmslocationId,InventLocationId _location)
+    {
+        boolean     isValid = true;
+ 
+        if (!WMSLocation::find(_wmslocationId,_location))
+        {
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validatesite</Name>
+				<Source><![CDATA[
+    private boolean validatesite(Inventsiteid _siteidvalue)
+    {
+        boolean     isvalid = true;
+        
+        if (!inventsite::find(_siteidvalue))
+        {
+            isvalid = false;
+        }
+        
+        return isvalid;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>createAttachment</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// creates attachement
+    /// </summary>
+    /// <param name = "_table"></param>
+    /// <param name = "_base64fileContent"></param>
+    /// <param name = "_fileName"></param>
+    /// <param name = "contentType"></param>
+    public void createAttachment(Common _table, Notes _base64fileContent, Filename _fileName, Str   contentType)
+    {
+        System.IO.MemoryStream      memoryStream;
+        DocuRef                     docuRef;
+        #define.File('File')
+
+        try
+        {
+            if (_table.RecId && _base64fileContent && _fileName)
+            {
+
+                docuRef.clear();
+                docuRef.RefTableId      = _table.TableId;
+                docuRef.RefRecId        = _table.RecId;
+                docuRef.RefCompanyId    = 'dat';
+                docuRef.TypeId          = contentType;//#File;
+                docuRef.Name            = System.IO.Path::GetFileNameWithoutExtension(_fileName);
+                docuRef.DocumentId      = newGuid();
+
+                if (docuRef.validateWrite())
+                {
+                    docuRef.insert();
+                    memoryStream = new System.IO.MemoryStream(System.Convert::FromBase64String(_base64fileContent));
+                    if (memoryStream != null)
+                    {
+                        using (System.IO.MemoryStream fileStream = memoryStream)
+                        {
+                            DocuAction action = docuRef.docuAction();
+                            action.attachFile(docuRef, _fileName, '', fileStream);
+                            Info("@Technorucs:Techno140");
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception::CLRError)
+        {
+
+            System.Exception e = CLRInterop::getLastException();
+            if (e != null)
+            {
+                e = e.InnerException;
+                throw error(e.ToString());
+            }
+
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>getDimensionDefault</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets the default dimension value from dimension name and dimension value
+    /// </summary>
+    /// <param name = "_financialDimensions"></param>
+    /// <returns></returns>
+    public container getDimensionDefault(List  _financialDimensions)
+    {
+        DimensionAttributeValueSetStorage dimStorage = new DimensionAttributeValueSetStorage();
+        DimensionAttribute                dimensionAttribute;
+        DimensionAttributeValue           dimensionAttributeValue;
+        DimensionDefault                  defaultDimension;
+        container                         dimensionValues;
+        str                               displayValues;
+
+        Techno_SLAdjustmentJournalPostingFinancialDimension dimContract;
+        ListEnumerator                    dimEnum;
+
+        dimEnum = _financialDimensions.getEnumerator();
+
+        while (dimEnum.moveNext())
+        {
+            dimContract = dimEnum.current();
+
+            select firstOnly dimensionAttribute
+            where dimensionAttribute.Name == dimContract.parmDimName();
+
+            if (!dimensionAttribute)
+            {
+                throw error(strFmt("@Technorucs:Techno_330",
+                               dimContract.parmDimName()));
+            }
+
+            dimensionAttributeValue =
+            DimensionAttributeValue::findByDimensionAttributeAndValue(
+                dimensionAttribute,
+                dimContract.parmDimValue(),
+                true);
+
+            if (!dimensionAttributeValue)
+            {
+                throw error(strFmt("@Technorucs:Techno_331",
+                               dimContract.parmDimValue(),
+                               dimContract.parmDimName()));
+            }
+
+            dimStorage.addItem(dimensionAttributeValue);
+            displayValues += dimContract.parmDimValue() +'-';
+        }
+
+        displayValues = strDel(displayValues, strLen(displayValues), 1);
+        defaultDimension = dimStorage.save();
+
+        dimensionValues = [defaultDimension,displayValues];
+
+        return dimensionValues;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

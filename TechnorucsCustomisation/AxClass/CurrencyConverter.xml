@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>CurrencyConverter</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+internal final class CurrencyConverter
+{
+
+    private const str BaseUrl = 'https://api.frankfurter.app/latest?amount=%1&from=%2&to=%3';
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Class entry point. The system will call this method when a designated menu 
+    /// is selected or when execution starts and this class is set as the startup class.
+    /// </summary>
+    /// <param name = "_args">The specified arguments.</param>
+    public static void main(Args _args)
+    {
+
+        Dialog       dialog = new Dialog("Currency converter");
+
+        DialogField  amountField, fromField, toField;
+
+        AmountCur    amount, converted;
+
+        CurrencyCode fromCurrency, toCurrency;
+
+        str          rateDate;
+
+        amountField = dialog.addField(extendedTypeStr(AmountCur),    "Amount");
+
+        fromField   = dialog.addField(extendedTypeStr(CurrencyCode), "From currency");
+
+        toField     = dialog.addField(extendedTypeStr(CurrencyCode), "To currency");
+
+
+        // Defaults: INR to USD
+
+        amountField.value(1000);
+
+        fromField.value('INR');
+
+        toField.value('USD');
+
+ 
+
+        if (!dialog.run())
+
+        {
+
+            return;     // user clicked Cancel
+
+        }
+
+ 
+        amount       = amountField.value();
+
+        fromCurrency = fromField.value();
+
+        toCurrency   = toField.value();
+
+ 
+
+        // Validate input before calling the API
+
+        if (amount <= 0)
+
+        {
+
+            throw error("Amount must be greater than zero.");
+
+        }
+
+        if (!fromCurrency || !toCurrency)
+
+        {
+
+            throw error("Select both currencies.");
+
+        }
+
+        if (fromCurrency == toCurrency)
+
+        {
+
+            throw error("From and To currencies must be different.");
+
+        }
+
+ 
+
+        [converted, rateDate] = CurrencyConverter::convert(amount, fromCurrency, toCurrency);
+
+ 
+        info(strFmt("%1 %2 = %3 %4  (rate: 1 %2 = %5 %4, as of %6)",
+
+            amount, fromCurrency,
+
+            round(converted, 0.01), toCurrency,
+
+            converted / amount,
+
+            rateDate));
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>convert</Name>
+				<Source><![CDATA[
+    public static container convert(real amount, str _from, str _to)
+
+    {
+
+        System.Net.Http.HttpClient          httpClient; 
+
+        System.Net.Http.HttpResponseMessage response;
+
+        Newtonsoft.Json.Linq.JToken         root, valueToken, dateToken;
+
+        Newtonsoft.Json.Linq.JValue         jsonValue;
+
+        System.Exception                    ex;
+
+        str                                 responseText;
+
+        str                                 url;
+
+
+        // Format the amount with a dot as decimal separator, whatever the user's settings
+
+        url = strFmt(BaseUrl,
+
+            num2Str(amount, 0, 2, DecimalSeparator::Dot, ThousandSeparator::None),
+
+            _from, _to);
+
+        // 1. Call the API
+
+        try
+        {
+
+            httpClient = new System.Net.Http.HttpClient();
+
+            httpClient.Timeout = System.TimeSpan::FromSeconds(10);
+
+ 
+
+            response     = httpClient.GetAsync(url).Result;
+
+            responseText = response.Content.ReadAsStringAsync().Result;
+
+        }
+
+        catch (ex)
+
+        {
+
+            throw error(strFmt("Could not connect to the exchange rate service: %1",
+
+                ex.GetBaseException().Message));
+
+        }
+
+        finally
+
+        {
+
+            if (httpClient != null)
+
+            {
+
+                httpClient.Dispose();
+
+            }
+
+        }
+
+
+        // 2. Check the HTTP status (unsupported currency returns 404)
+
+        if (!response.IsSuccessStatusCode)
+
+        {
+
+            System.Net.HttpStatusCode statusCode = response.StatusCode;
+
+            throw error(strFmt("Exchange rate service returned %1. Check that %2 and %3 are supported.",
+
+                statusCode, _from, _to));
+
+        }
+
+ 
+
+        // 3. Parse the JSON
+
+        try
+
+        {
+
+            root = Newtonsoft.Json.Linq.JToken::Parse(responseText);
+
+        }
+
+        catch (ex)
+
+        {
+
+            throw error("Unexpected response from the exchange rate service.");
+
+        }
+
+ 
+
+        // 4. Read the converted amount and date
+
+        valueToken = root.SelectToken('rates.' + _to);
+
+        dateToken  = root.SelectToken('date');
+
+ 
+
+        if (valueToken == null)
+
+        {
+
+            throw error(strFmt("No rate for %1 was found in the response.", _to));
+
+        }
+
+ 
+
+        jsonValue = valueToken as Newtonsoft.Json.Linq.JValue;
+
+ 
+
+        return [System.Convert::ToDouble(jsonValue.Value),
+
+            dateToken != null ? dateToken.ToString() : ''];
+
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

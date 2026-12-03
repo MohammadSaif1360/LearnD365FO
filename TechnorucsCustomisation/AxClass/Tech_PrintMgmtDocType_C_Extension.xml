@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_PrintMgmtDocType_C_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// PrintMgmtDocType
+/// </summary>
+[ExtensionOf(classStr(PrintMgmtDocType))]
+final class Tech_PrintMgmtDocType_C_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>getDefaultReportFormat</Name>
+				<Source><![CDATA[
+    ///    <summary>
+    /// To add report to print management reports
+    /// </summary>
+    /// <returns>
+    /// PrintMgmtReportFormatName
+    ///  </returns>
+    public PrintMgmtReportFormatName getDefaultReportFormat()
+    {
+        //
+        PrintMgmtReportFormatName   printMgmtReportFormatName;
+        PrintMgmtDocumentType       printMgmtDocumentType =   docType;
+        #ISOCountryRegionCodes
+
+        printMgmtReportFormatName = next getDefaultReportFormat();
+        
+        switch (printMgmtDocumentType)
+        {
+
+
+
+            case PrintMgmtDocumentType::PurchaseOrderPackingSlip:
+                printMgmtReportFormatName = (ssrsReportStr(Tech_PurchPackingSlipReport, Report));
+                break;
+
+        }
+        return printMgmtReportFormatName;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

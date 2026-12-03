@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PurchReqLine_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// The formDateSourceMethod for active method
+/// </summary>
+[ExtensionOf(formDataSourceStr(PurchReqTable, PurchReqLine))]
+final class Techno_PurchReqLine_Extension
+{
+    
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>active</Name>
+				<Source><![CDATA[
+    public int active()
+    {
+        int ret = 0;
+        PurchReqLine purchReqLine;
+        FormControl  categoryControl;
+        FormDataObject categoryField;
+        boolean enableCategory;
+  
+        try
+        {
+            // Always call the standard logic
+            ret = next active();
+  
+            purchReqLine = this.cursor();
+            categoryControl = element.design().controlName(formControlStr(PurchReqTable, ProcurementCategory));
+            categoryField = this.object(fieldNum(PurchReqLine, ProcurementCategory)); // ✅ Correct way
+  
+            if (categoryControl && categoryField && purchReqLine)
+            {
+                // Enable category only if ItemId is blank or null
+                enableCategory = (purchReqLine.ItemId == '' || purchReqLine.ItemId == null);
+  
+                // Apply both UI and data source editability
+                categoryControl.enabled(enableCategory);
+                categoryControl.allowEdit(enableCategory);
+                categoryField.allowEdit(enableCategory); // ✅ Data-source level
+            }
+        }
+        catch (Exception::Error)
+        {
+            warning("@Technorucs:Techno176");
+        }
+  
+        return ret;
+    }
+
+    //public void linkActive()
+    //{
+    //    PurchReqLine purchReqLine;
+    //    FormControl  categoryControl;
+    //    boolean      enableCategory;
+
+    //    try
+    //    {
+    //        next linkActive();
+
+    //        // Get the current record
+    //        purchReqLine = this.cursor();
+
+    //        // Get the ProcurementCategory control safely
+    //        categoryControl = element.design().controlName(formControlStr(PurchReqTable, ProcurementCategory));
+
+    //        if (categoryControl && purchReqLine)
+    //        {
+    //            // Determine enable state
+    //            enableCategory = (purchReqLine.ItemId == '' || purchReqLine.ItemId == null);
+
+    //            // Apply enable/allowEdit logic
+    //            categoryControl.enabled(enableCategory);
+    //            categoryControl.allowEdit(enableCategory);
+
+    //            // Debug info (you can remove after testing)
+
+    //        }
+    //    }
+    //    catch (Exception::Error)
+    //    {
+    //        warning("⚠️ linkActive(): Unable to set ProcurementCategory enabled state.");
+    //    }
+    //}
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

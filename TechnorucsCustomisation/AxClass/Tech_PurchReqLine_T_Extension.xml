@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_PurchReqLine_T_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// purch copying
+/// </summary>
+[ExtensionOf(tablestr(PurchReqLine))]
+final class Tech_PurchReqLine_T_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>checkOnBehalfAuthorization</Name>
+				<Source><![CDATA[
+     public static boolean checkOnBehalfAuthorization(PurchReqPreparerRefRecId _originator, PurchReqPreparerRefRecId _requisitioner, boolean _showWarning)
+    {
+        PurchParameters purchParameters;
+        boolean                             onBehalfAllowed;
+        boolean                             ret = true;
+ 
+        select firstOnly purchParameters;
+ 
+        if (purchParameters.CopyLinesScope == Tech_CopyLinesScope::AllUsers)
+        {
+            if (_requisitioner != HcmWorkerLookup::currentWorker())
+            {
+                onBehalfAllowed = true;
+                _showWarning = false;
+            }
+        }
+ 
+        next checkOnBehalfAuthorization(_originator, _requisitioner, _showWarning);
+ 
+        return ret;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

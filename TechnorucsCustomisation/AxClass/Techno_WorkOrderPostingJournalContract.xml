@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderPostingJournalContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+///  Data contract class used to pass parameters required for Work Order journal posting process in batch.
+/// </summary>
+[DataContract]
+class Techno_WorkOrderPostingJournalContract
+{
+    EntAssetWorkOrderID workOrderNumber;
+    guid                transactionId;
+    RefRecId            stagingRecid;
+    List                attachment;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmWorkOrderNumber</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the created work order number.
+    /// </summary>
+    /// <param name="_workOrderNumber">The work order identifier.</param>
+    /// <returns>The work order number.</returns>
+    [DataMemberAttribute("WorkOrderNumber")]
+    public EntAssetWorkOrderID parmWorkOrderNumber(EntAssetWorkOrderID _workOrderNumber = workOrderNumber)
+    {
+        workOrderNumber = _workOrderNumber;
+        return workOrderNumber;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    ///<summary>
+    ///Gets or sets the external transaction identifier.
+    ///</summary>
+    ///<param name="_transactionId">The unique transaction GUID.</param>
+    /// <returns>The transaction identifier.</returns>
+    [DataMemberAttribute("TransactionId")]
+    public guid parmTransactionId(guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmStagingRecid</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// gets or sets the staging record Id which is used for the journal posting process.
+    /// </summary>
+    /// <param name = "_stagingRecid"></param>
+    /// <returns></returns>
+    [DataMemberAttribute("StagingRecid")]
+    public RefRecId parmStagingRecid(RefRecId _stagingRecid = stagingRecid)
+    {
+        stagingRecid = _stagingRecid;
+        return stagingRecid;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmAttachment</Name>
+				<Source><![CDATA[
+    [DataMember('Attachemnt'),
+    DataCollection(Types::Class, classStr(Techno_WorkOrderAttachmentContract)),
+    AifCollectionTypeAttribute('attachement', Types::Class, classStr(Techno_WorkOrderAttachmentContract)),
+    AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_WorkOrderAttachmentContract))]
+    public List parmAttachment(List _attachment = attachment)
+    {
+        attachment = _attachment;
+        return attachment;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

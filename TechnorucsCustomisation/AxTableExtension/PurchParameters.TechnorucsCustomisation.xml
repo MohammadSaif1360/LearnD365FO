@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxTableExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>PurchParameters.TechnorucsCustomisation</Name>
+	<FieldGroupExtensions />
+	<FieldGroups />
+	<FieldModifications />
+	<Fields>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldEnum">
+			<Name>Tech_PO_HelpTextToggle</Name>
+			<HelpText>@Technorucs:POToggleHelpText</HelpText>
+			<Label>@Technorucs:PO_HelpText</Label>
+			<EnumType>NoYes</EnumType>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldEnum">
+			<Name>CopyLinesScope</Name>
+			<HelpText>Copy lines</HelpText>
+			<Label>Copy lines scope</Label>
+			<EnumType>Tech_CopyLinesScope</EnumType>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldEnum">
+			<Name>Tech_ExternalItemCodeEnable</Name>
+			<HelpText>@Technorucs:ExternalItemCodeEnable</HelpText>
+			<Label>@Technorucs:ExternalItemCodeEnable</Label>
+			<EnumType>NoYes</EnumType>
+		</AxTableField>
+	</Fields>
+	<FullTextIndexes />
+	<Indexes />
+	<Mappings />
+	<PropertyModifications />
+	<RelationExtensions />
+	<RelationModifications />
+	<Relations />
+</AxTableExtension>

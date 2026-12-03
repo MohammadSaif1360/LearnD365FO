@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLAdjustmentJournalPostingHeaderContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Contract class for staging header
+/// </summary>
+[DataContract]
+public class Techno_SLAdjustmentJournalPostingHeaderContract
+{
+    DataAreaId          legalEntity;
+    str                 journalId;
+    guid                transactionId;
+    InventJournalNameId inventJournalNameId;
+    List                attachment,lines;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntity</Name>
+				<Source><![CDATA[
+    [DataMember("LegalEntity")]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmJournalId</Name>
+				<Source><![CDATA[
+    [DataMember("AdjustmentJournalId")]
+    public str parmJournalId(str _journalId = journalId)
+    {
+        journalId = _journalId;
+        return journalId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmJournalName</Name>
+				<Source><![CDATA[
+    [DataMember("Name")]
+    public InventJournalNameId parmJournalName(InventJournalNameId _inventJournalNameId = inventJournalNameId)
+    {
+        inventJournalNameId = _inventJournalNameId;
+        return inventJournalNameId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    [DataMember("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLines</Name>
+				<Source><![CDATA[
+    [DataMember('Lines'),
+    DataCollection(Types::Class, classStr(Techno_SLAdjustmentJournalPostingLinesContract)),
+    AifCollectionTypeAttribute('Lines', Types::Class, classStr(Techno_SLAdjustmentJournalPostingLinesContract)),
+    AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_SLAdjustmentJournalPostingLinesContract))]
+    public List parmLines(List _lines = lines)
+    {
+        lines = _lines;
+        return lines;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmAttachment</Name>
+				<Source><![CDATA[
+    [DataMember('Attachment'),
+    DataCollection(Types::Class, classStr(Techno_SLItemCountingPostingAttachmentContract)),
+    AifCollectionTypeAttribute('Attachment', Types::Class, classStr(Techno_SLItemCountingPostingAttachmentContract)),
+    AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_SLItemCountingPostingAttachmentContract))]
+    public List parmAttachment(List _attachment = attachment)
+    {
+        attachment = _attachment;
+        return attachment;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

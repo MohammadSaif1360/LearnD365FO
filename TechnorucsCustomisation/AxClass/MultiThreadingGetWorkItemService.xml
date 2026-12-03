@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>MultiThreadingGetWorkItemService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+public class MultiThreadingGetWorkItemService extends SysOperationServiceBase
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>process</Name>
+				<Source><![CDATA[
+    public void process()
+    {
+        StagingTable     stagingTable;
+        stagingTable.readPast(true);
+
+        do
+        {
+            try
+            {
+                ttsBegin;
+
+                select pessimisticlock firstOnly stagingTable
+                    where stagingTable.ProcessingStatus == ProcessingStatus::InProcessing;
+                
+                if (stagingTable)
+                {
+                    ProcessStagingTable::processStagingTableRecord(stagingTable);
+
+                    stagingTable.ProcessingStatus   = ProcessingStatus::Processed;
+                    stagingTable.update();
+                }
+                ttscommit;
+            }
+            catch
+            {
+                //revert data
+                ttsabort;
+
+                //log errors
+            }
+                
+        }
+        while (stagingTable);
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

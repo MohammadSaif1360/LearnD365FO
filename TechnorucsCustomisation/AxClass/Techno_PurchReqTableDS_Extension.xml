@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PurchReqTableDS_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data source extension for the Purchase Requisition table that
+/// controls UI behavior based on the current Purchase Requisition status.
+///
+/// This extension enables or disables Purchase Order–related button
+/// groups depending on whether the requisition is approved.
+/// </summary>
+[ExtensionOf(formDataSourceStr(PurchReqTable, PurchReqTable))]
+final class Techno_PurchReqTableDS_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>active</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Executes when the active Purchase Requisition record changes
+    /// on the form data source.
+    ///
+    /// This method enables the Purchase Order button group only
+    /// when the selected Purchase Requisition is in Approved status.
+    /// </summary>
+    /// <returns>
+    /// Returns the result of the base active() method execution.
+    /// </returns>
+    public int active()
+    {
+        int ret = next active();
+
+
+        FormRun formRun   = this.formRun();
+        PurchReqTable req = this.cursor();
+        
+
+        FormButtonGroupControl poGroup = formRun.design().controlName("@Technorucs:Techno196");
+
+        boolean isApproved = (req.RequisitionStatus == PurchReqRequisitionStatus::Approved);
+        //boolean isApprovedLine=(prLine.RequisitionStatus == PurchReqRequisitionStatus::Approved);
+
+        //// Enable only when Approved
+        poGroup.enabled(isApproved);
+        //poGroup.enabled(isApprovedLine);
+
+        return ret;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

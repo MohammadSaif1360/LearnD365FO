@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLAdjustmentJournalPostingAttachmentContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract representing attachment details
+/// associated with a product receipt outbound message.
+/// </summary>
+[DataContract]
+Public class Techno_SLAdjustmentJournalPostingAttachmentContract
+{
+    str data;
+    str filename;
+    str contentType;
+
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmData</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the data
+    /// </summary>
+    /// <param name = "data">The data details</param>
+    /// <returns>The data details</returns>
+    [DataMember("data")]
+    public str parmData(str _data = data)
+    {
+        data = _data;
+        return data;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmFilename</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// filename
+    /// </summary>
+    /// <param name = "_filename"></param>
+    /// <returns></returns>
+    [DataMember("filename")]
+    public str parmFilename(str _filename = filename)
+    {
+        filename = _filename;
+        return filename;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmContentType</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// content type
+    /// </summary>
+    /// <param name = "_contentType"></param>
+    /// <returns></returns>
+    [DataMember("contentType")]
+      public str parmContentType(str _contentType = contentType)
+    {
+        contentType = _contentType;
+        return contentType;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

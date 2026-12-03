@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxService xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderCreationService</Name>
+	<Class>Techno_WorkOrderCreationService</Class>
+	<Description>Techno_WorkOrderCreationService</Description>
+	<ExternalName>Techno_WorkOrderCreationService</ExternalName>
+	<ServiceOperations>
+		<AxServiceOperation>
+			<Name>createWorkOrderHeader</Name>
+			<Method>createWorkOrderHeader</Method>
+			<SubscriberAccessLevel>
+				<Read>Allow</Read>
+			</SubscriberAccessLevel>
+		</AxServiceOperation>
+	</ServiceOperations>
+</AxService>

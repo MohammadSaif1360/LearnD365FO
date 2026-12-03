@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLProductReceiptLinesContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Contract class for product receipt lines
+/// </summary>
+[DataContract]
+class Techno_SLProductReceiptLinesContract
+{
+    DataAreaId           legalEntityId;
+    PurchId              purchaseOrderId;
+    ProductReceiptId     productReceiptId;
+    str                  lotId;
+    ItemId               itemId;
+    ExternalItemId       externalItemNumber;
+    real                 qty;
+    ProcurementCategory  procurementCategory;
+    InventSiteId         site;
+    InventLocationId     warehouse;
+    WMSLocationId        location;
+    AssetSerialNumber    serialNumber;
+    Guid                 transactionId;
+
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntityId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the legal entity ID
+    /// </summary>
+    /// <param name = "_legalEntityId">The legal entity ID</param>
+    /// <returns>The legal entity ID</returns>
+    [DataMember('LegalEntityId')]
+    public DataAreaId parmLegalEntityId(DataAreaId _legalEntityId = legalEntityId)
+    {
+        legalEntityId = _legalEntityId;
+        return legalEntityId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmPurchaseOrderId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the purchase order ID
+    /// </summary>
+    /// <param name = "_purchaseOrderId">The purchase order ID</param>
+    /// <returns>The purchase order ID</returns>
+    [DataMember('PurchaseOrderId')]
+    public PurchId parmPurchaseOrderId(PurchId _purchaseOrderId = purchaseOrderId)
+    {
+        purchaseOrderId = _purchaseOrderId;
+        return purchaseOrderId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmProductReceiptId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the product receipt
+    /// </summary>
+    /// <param name = "_productReceiptId">The product receiptId</param>
+    /// <returns>The productReceiptId</returns>
+    [DataMemberAttribute("ProductReceiptId")]
+    public ProductReceiptId parmProductReceiptId(ProductReceiptId _productReceiptId = productReceiptId)
+    {
+        productReceiptId = _productReceiptId;
+        return productReceiptId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLotId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the lot ID
+    /// </summary>
+    /// <param name = "_lotId">The lot ID</param>
+    /// <returns>The lot ID</returns>
+    [DataMember('LotId')]
+    public str parmLotId(str _lotId = lotId)
+    {
+        lotId = _lotId;
+        return lotId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmItemId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the item ID
+    /// </summary>
+    /// <param name = "_itemId">The item ID</param>
+    /// <returns>The item ID</returns>
+    [DataMember('ItemId')]
+    public ItemId parmItemId(ItemId _itemId = itemId)
+    {
+        itemId = _itemId;
+        return itemId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmExternalItemNumber</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the externalItemNumber
+    /// </summary>
+    /// <param name = "_externalItemNumber">The externalItemNumber</param>
+    /// <returns>The externalItemNumber</returns>
+    [DataMember('ExternalItemNumber')]
+    public ExternalItemId parmExternalItemNumber(ExternalItemId _externalItemNumber = externalItemNumber)
+    {
+        externalItemNumber = _externalItemNumber;
+        return externalItemNumber;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmQty</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the quantity
+    /// </summary>
+    /// <param name = "_qty">The quantity</param>
+    /// <returns>The quantity</returns>
+    [DataMember('Quantity')]
+    public real parmQty(real _qty = qty)
+    {
+        qty = _qty;
+        return qty;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmProcurementCategory</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the procurement category
+    /// </summary>
+    /// <param name = "_procurementCategory">The procurement category</param>
+    /// <returns>The procurement category</returns>
+    [DataMember('ProcurementCategory')]
+    public ProcurementCategory parmProcurementCategory(ProcurementCategory _procurementCategory = procurementCategory)
+    {
+        procurementCategory = _procurementCategory;
+        return procurementCategory;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmSite</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the site ID
+    /// </summary>
+    /// <param name = "_site">The site ID</param>
+    /// <returns>The site ID</returns>
+    [DataMember('Site')]
+    public InventSiteId parmSite(InventSiteId _site = site)
+    {
+        site = _site;
+        return site;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWarehouse</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the warehouse ID
+    /// </summary>
+    /// <param name = "_warehouse">The warehouse ID</param>
+    /// <returns>The warehouse ID</returns>
+    [DataMember('Warehouse')]
+    public InventLocationId parmWarehouse(InventLocationId _warehouse = warehouse)
+    {
+        warehouse = _warehouse;
+        return warehouse;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLocation</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the location ID
+    /// </summary>
+    /// <param name = "_location">The location ID</param>
+    /// <returns>The location ID</returns>
+    [DataMember('Location')]
+    public WMSLocationId parmLocation(WMSLocationId _location = location)
+    {
+        location = _location;
+        return location;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmSerialNumber</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the asset serial number
+    /// </summary>
+    /// <param name = "_serialNumber">The serial number</param>
+    /// <returns>The serial number</returns>
+    [DataMember('SerialNumber')]
+    public AssetSerialNumber parmSerialNumber(AssetSerialNumber _serialNumber = serialNumber)
+    {
+        serialNumber = _serialNumber;
+        return serialNumber;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the transaction ID
+    /// </summary>
+    /// <param name = "_transactionId">The transaction ID</param>
+    /// <returns>The transaction ID</returns>
+    [DataMember('TransactionId')]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

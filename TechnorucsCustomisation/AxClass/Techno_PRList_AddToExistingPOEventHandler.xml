@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PRList_AddToExistingPOEventHandler</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+class Techno_PRList_AddToExistingPOEventHandler
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>AddPRToPOButtonControl_OnClicked</Name>
+				<Source><![CDATA[
+    [FormControlEventHandler(
+        formControlStr(
+            PurchReqCreatePurchListPage,
+            AddPRToPOButtonControl),
+        FormControlEventType::Clicked)]
+    public static void AddPRToPOButtonControl_OnClicked(
+        FormControl sender,
+        FormControlEventArgs e)
+    {
+        FormRun              formRun = sender.formRun();
+        FormDataSource       prLineDs;
+        MultiSelectionHelper msh;
+        PurchReqLine         prLine;
+        List                 prLineList = new List(Types::Record);
+
+        VendAccount          vendor;
+        boolean              vendorInitialized = false;
+
+        // ------------------------------------------------
+        // Get PurchReqLine datasource
+        // ------------------------------------------------
+        prLineDs =
+            formRun.dataSource(
+                formDataSourceStr(
+                    PurchReqCreatePurchListPage,
+                    PurchReqLine));
+
+        if (!prLineDs)
+        {
+            error("PurchReqLine datasource not found.");
+            return;
+        }
+
+        // ------------------------------------------------
+        // Multi-selection helper
+        // ------------------------------------------------
+        msh = MultiSelectionHelper::createFromCaller(formRun);
+        msh.parmDatasource(prLineDs);
+
+        prLine = msh.getFirst() as PurchReqLine;
+
+        if (!prLine)
+        {
+            error("Please select at least one Purchase Requisition line.");
+            return;
+        }
+
+        // ------------------------------------------------
+        // Validate selected PR lines + resolve Vendor
+        // ------------------------------------------------
+        while (prLine)
+        {
+            // PR must be approved
+            if (prLine.RequisitionStatus
+                != PurchReqRequisitionStatus::Approved)
+            {
+                error("Only approved Purchase Requisition lines are allowed.");
+                return;
+            }
+
+            // PR line must not already be processed
+            if (prLine.PurchLineCreated == NoYes::Yes)
+            {
+                error("Selected PR line is already linked to a Purchase Order.");
+                return;
+            }
+
+            // Vendor must exist
+            if (!prLine.VendAccount)
+            {
+                error(
+                    "Selected Purchase Requisition line does not contain a Vendor account.");
+                return;
+            }
+
+            // Same vendor validation
+            if (!vendorInitialized)
+            {
+                vendor = prLine.VendAccount;
+                vendorInitialized = true;
+            }
+            else if (vendor != prLine.VendAccount)
+            {
+                error(
+                    "Selected Purchase Requisition lines have different Vendor accounts. "
+                    + "Only lines with the same Vendor can be added to an existing PO.");
+                return;
+            }
+
+            prLineList.addEnd(prLine);
+            prLine = msh.getNext() as PurchReqLine;
+        }
+
+        // ------------------------------------------------
+        // 🔴 CHECK: Existing PO for Vendor (EXACT PLACE)
+        // ------------------------------------------------
+        PurchTable poCheck;
+
+        select firstOnly RecId
+            from poCheck
+            where poCheck.OrderAccount == vendor
+               && (poCheck.DocumentState == VersioningDocumentState::Draft
+                || poCheck.DocumentState == VersioningDocumentState::Approved);
+
+        if (!poCheck)
+        {
+            error(
+                "No existing Purchase Order is available for the selected Vendor. "
+                + "Please create a new Purchase Order and try again.");
+            return;
+        }
+
+        // ------------------------------------------------
+        // Delegate to service ONLY after all validations
+        // ------------------------------------------------
+        Techno_PRList_AddToExistingPOService::
+            addSelectedPRsToExistingPO(prLineList);
+
+        // ------------------------------------------------
+        // Refresh list page
+        // ------------------------------------------------
+        prLineDs.research(true);
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

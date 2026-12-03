@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PurchReqCreatePurchListPageDS_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+[ExtensionOf(formDataSourceStr(PurchReqCreatePurchListPage, PurchReqLine))]
+final class Techno_PurchReqCreatePurchListPageDS_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>active</Name>
+				<Source><![CDATA[
+    public int active()
+    {
+        int ret = next active();
+
+        PurchReqLine reqLine = this.cursor();
+        FormRun formRun = this.formRun();
+        PurchTable purchTable;
+
+        FormButtonControl addtoExistingPO =
+            formRun.design().controlName("AddPRToPOButtonControl");
+
+        if (!addtoExistingPO)
+        {
+            return ret;
+        }
+
+        // ✅ Enable by default
+        addtoExistingPO.enabled(true);
+
+        //  Check PR line
+        //if (!reqLine)
+        //{
+        //    error("No Purchase Requisition line selected.");
+        //    addtoExistingPO.enabled(false);
+        //    return ret;
+        //}
+
+        //  Check Vendor exists
+        if (!reqLine.VendAccount)
+        {
+            error("Vendor account is missing in the selected PR line.");
+            addtoExistingPO.enabled(false);
+            return ret;
+        }
+
+        //  Check Approved PO exists
+        select firstonly RecId from purchTable
+            where purchTable.OrderAccount == reqLine.VendAccount
+               && purchTable.DocumentState == VersioningDocumentState::Approved;
+
+        if (!purchTable.RecId)
+        {
+            error(strFmt(
+                "No approved Purchase Order exists for vendor %1.",
+                reqLine.VendAccount));
+                
+            addtoExistingPO.enabled(false);
+        }
+
+        return ret;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

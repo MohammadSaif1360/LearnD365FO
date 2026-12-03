@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLItemCountingPostingLineContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Contract class for item counting journal line which will be used to post item counting journal line to scatterlink
+/// </summary>
+[DataContract]
+ public class Techno_SLItemCountingPostingLineContract
+{
+    ItemId              itemId;
+    InventSiteId        site;
+    InventLocationId    warehouse;
+    WMSLocationId       location;
+    str                 lotId;
+    real                actualQty;
+    NoYes               includeInJournal;
+    str                 financialdimension;
+    guid                transactionId;
+    List                financialdimensions;
+    
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmItemId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the item ID for the journal line.
+    /// </summary>
+    /// <param name = "_itemId"></param>
+    /// <returns></returns>
+    [DataMember("ItemId")]
+    public ItemId parmItemId(ItemId _itemId = itemId)
+    {
+        itemId = _itemId;
+        return itemId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLotId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the lot ID for the journal line.
+    /// </summary>
+    /// <param name = "_lotId"></param>
+    /// <returns></returns>
+    [DataMember("LotId")]
+    public str parmLotId(str _lotId = lotId)
+    {
+        lotId = _lotId;
+        return lotId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmSite</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// // Gets or sets the site ID for the journal line.
+    /// </summary>
+    /// <param name = "_site"></param>
+    /// <returns></returns>
+    [DataMember("SiteId")]
+    public InventSiteId parmSite(InventSiteId _site = site)
+    {
+        site = _site;
+        return site;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWarehouse</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the warehouse ID for the journal line.
+    /// </summary>
+    /// <param name = "_warehouse"></param>
+    /// <returns></returns>
+    [DataMember("WarehouseId")]
+    public InventLocationId parmWarehouse(InventLocationId _warehouse = warehouse)
+    {
+        warehouse = _warehouse;
+        return warehouse;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLocation</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// // Gets or sets the location ID for the journal line.
+    /// </summary>
+    /// <param name = "_location"></param>
+    /// <returns></returns>
+    [DataMember("LocationId")]
+    public WMSLocationId parmLocation(WMSLocationId _location = location)
+    {
+        location = _location;
+        return location;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmActualQty</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the actual quantity for the journal line.
+    /// </summary>
+    /// <param name = "_actualQty"></param>
+    /// <returns></returns>
+    [DataMember("ActualQty")]
+    public real parmActualQty(real _actualQty = actualQty)
+    {
+        actualQty = _actualQty;
+        return actualQty;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmFinancialDimension</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the financial dimension associated with the journal line.
+    /// </summary>
+    /// <param name = "_financialdimension"></param>
+    /// <returns></returns>
+    [DataMember("FinancialDimension")]
+    public str parmFinancialDimension(str _financialdimension = financialdimension)
+    {
+        financialdimension = _financialdimension;
+        return financialdimension;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmIncludeInJournal</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets a value indicating whether the journal line should be included in the journal.
+    /// </summary>
+    /// <param name = "_includeInJournal"></param>
+    /// <returns></returns>
+    [DataMember("IncludeInJournal")]
+
+    public NoYes parmIncludeInJournal(NoYes _includeInJournal = includeInJournal)
+    {
+        includeInJournal = _includeInJournal;
+        return includeInJournal;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the transaction ID associated with the journal line.
+    /// </summary>
+    /// <param name = "_transactionId"></param>
+    /// <returns></returns>
+    [DataMember("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmFinancialDimensions</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// gets or sets the list of financial dimensions for the item counting journal line. This is a list of Techno_SLItemCountingJournalFinancialDimensionResponse objects which has the financial dimension name and value pair
+    /// </summary>
+    /// <param name = "_financialDimensions"></param>
+    /// <returns></returns>
+    [DataMember("FinancialDimensions"),
+    DataCollection(Types::Class, classStr(Techno_SLItemCountingJournalFinancialDimensionResponse)),
+    AifCollectionTypeAttribute('Lines', Types::Class, classStr(Techno_SLItemCountingJournalFinancialDimensionResponse)),
+    AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_SLItemCountingJournalFinancialDimensionResponse))]
+    public List parmFinancialDimensions(
+    List _financialDimensions = financialDimensions)
+    {
+        financialDimensions = _financialDimensions;
+        return financialDimensions;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

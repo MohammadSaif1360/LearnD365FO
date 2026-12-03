@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxTable xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLProductReceiptStagingHeader</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+public class Techno_SLProductReceiptStagingHeader extends common
+{
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>find</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Determines if concurrent deletes should throw exception.
+    /// </summary>
+    /// <param name = "_productReceiptId">The product receipt ID.</param>
+    /// <param name = "_purchId">The purchase order ID.</param>
+    /// <param name = "_transactionId">The transaction GUID.</param>
+    /// <param name = "_forUpdate">Specifies whether the record should be selected for update.</param>
+    /// <returns>true, if exception should be thrown; otherwise, false.</returns>
+    //public boolean shouldThrowExceptionOnZeroDelete()
+    //{
+    //    boolean ret;
+
+    //    ret = super();
+
+    //    return ret;
+    //}
+
+    /// <summary>
+    /// Find method for the table
+    /// <summary>
+    /// Finds and returns a staging record based on the provided RecId.
+    /// </summary>
+    /// <param name="recId">
+    /// The RecId of the staging record to retrieve.
+    /// </param>
+    /// <returns>
+    /// The corresponding staging record if found; otherwise, an empty buffer.
+    /// </returns>
+    public static Techno_SLProductReceiptStagingHeader find(        
+        SysGuid            _transactionId,
+        boolean            _forUpdate = false)
+    {
+        Techno_SLProductReceiptStagingHeader header;
+
+        if (_forUpdate)
+        {
+            header.selectForUpdate(true);
+        }
+
+        select firstonly header
+            where header.TransactionId  == _transactionId;          
+        return header;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>exist</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Determines whether a product receipt staging header record exists
+    /// for the specified product receipt, purchase order, and transaction ID.
+    /// </summary>
+    /// <param name="_productReceiptId">
+    /// The product receipt identifier used to locate the staging
+    /// header record.
+    /// </param>
+    /// <param name="_purchId">
+    /// The purchase order ID associated with the product receipt
+    /// staging record.
+    /// </param>
+    /// <param name="_transactionId">
+    /// The unique transaction identifier used to verify
+    /// the existence of the staging record.
+    /// </param>
+    /// <returns>
+    /// true if a matching staging header record exists; otherwise, false.
+    /// </returns>
+    public static boolean exist(
+            SysGuid             _transactionId)
+    {
+        Techno_SLProductReceiptStagingHeader header;
+
+        select firstonly RecId
+            from header
+            where header.TransactionId  == _transactionId;
+        return (header.RecId != 0);
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+	<DeveloperDocumentation>@Technorucs:Techno108</DeveloperDocumentation>
+	<FormRef>Techno_SLProductReceipt</FormRef>
+	<Label>@Technorucs:Techno109</Label>
+	<SubscriberAccessLevel>
+		<Read>Allow</Read>
+	</SubscriberAccessLevel>
+	<TableGroup>WorksheetHeader</TableGroup>
+	<TitleField1>PurchaseOrderID</TitleField1>
+	<TitleField2>ProductReceipt</TitleField2>
+	<CacheLookup>Found</CacheLookup>
+	<ClusteredIndex>HeaderIdx</ClusteredIndex>
+	<CreatedDateTime>Yes</CreatedDateTime>
+	<ModifiedDateTime>Yes</ModifiedDateTime>
+	<PrimaryIndex>HeaderIdx</PrimaryIndex>
+	<ReplacementKey>HeaderIdx</ReplacementKey>
+	<SaveDataPerCompany>No</SaveDataPerCompany>
+	<DeleteActions />
+	<FieldGroups>
+		<AxTableFieldGroup>
+			<Name>AutoReport</Name>
+			<Fields>
+				<AxTableFieldGroupField>
+					<DataField>UserID</DataField>
+				</AxTableFieldGroupField>
+			</Fields>
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoLookup</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoIdentification</Name>
+			<AutoPopulate>Yes</AutoPopulate>
+			<Fields>
+				<AxTableFieldGroupField>
+					<DataField>TransactionID</DataField>
+				</AxTableFieldGroupField>
+			</Fields>
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoSummary</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoBrowse</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>Overview</Name>
+			<Label>@Technorucs:Techno104</Label>
+			<Fields>
+				<AxTableFieldGroupField>
+					<DataField>LegalEntityID</DataField>
+				</AxTableFieldGroupField>
+				<AxTableFieldGroupField>
+					<DataField>PurchaseOrderID</DataField>
+				</AxTableFieldGroupField>
+				<AxTableFieldGroupField>
+					<DataField>VendorAccountID</DataField>
+				</AxTableFieldGroupField>
+				<AxTableFieldGroupField>
+					<DataField>ProductReceipt</DataField>
+				</AxTableFieldGroupField>
+				<AxTableFieldGroupField>
+					<DataField>ProductReceiptDate</DataField>
+				</AxTableFieldGroupField>
+				<AxTableFieldGroupField>
+					<DataField>VendorName</DataField>
+				</AxTableFieldGroupField>
+				<AxTableFieldGroupField>
+					<DataField>Status</DataField>
+				</AxTableFieldGroupField>
+				<AxTableFieldGroupField>
+					<DataField>Message</DataField>
+				</AxTableFieldGroupField>
+				<AxTableFieldGroupField>
+					<DataField>ErrorCode</DataField>
+				</AxTableFieldGroupField>
+				<AxTableFieldGroupField>
+					<DataField>TransactionID</DataField>
+				</AxTableFieldGroupField>
+				<AxTableFieldGroupField>
+					<DataField>UserID</DataField>
+				</AxTableFieldGroupField>
+			</Fields>
+		</AxTableFieldGroup>
+	</FieldGroups>
+	<Fields>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldString">
+			<Name>LegalEntityID</Name>
+			<ExtendedDataType>DataAreaId</ExtendedDataType>
+			<IgnoreEDTRelation>Yes</IgnoreEDTRelation>
+			<Mandatory>Yes</Mandatory>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldString">
+			<Name>PurchaseOrderID</Name>
+			<AllowEdit>No</AllowEdit>
+			<ExtendedDataType>PurchId</ExtendedDataType>
+			<IgnoreEDTRelation>Yes</IgnoreEDTRelation>
+			<Mandatory>Yes</Mandatory>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldString">
+			<Name>VendorAccountID</Name>
+			<ExtendedDataType>VendAccount</ExtendedDataType>
+			<IgnoreEDTRelation>Yes</IgnoreEDTRelation>
+			<Mandatory>Yes</Mandatory>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldString">
+			<Name>ProductReceipt</Name>
+			<AllowEdit>No</AllowEdit>
+			<ExtendedDataType>ProductReceiptId</ExtendedDataType>
+			<IgnoreEDTRelation>Yes</IgnoreEDTRelation>
+			<Mandatory>Yes</Mandatory>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldDate">
+			<Name>ProductReceiptDate</Name>
+			<ExtendedDataType>TransDate</ExtendedDataType>
+			<IgnoreEDTRelation>Yes</IgnoreEDTRelation>
+			<Label>@Technorucs:Techno101</Label>
+			<Mandatory>Yes</Mandatory>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldString">
+			<Name>VendorName</Name>
+			<ExtendedDataType>VendName</ExtendedDataType>
+			<IgnoreEDTRelation>Yes</IgnoreEDTRelation>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldEnum">
+			<Name>Status</Name>
+			<Label>@Technorucs:Techno103</Label>
+			<EnumType>Techno_ProcessStatus</EnumType>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldString">
+			<Name>Message</Name>
+			<ExtendedDataType>Str1260</ExtendedDataType>
+			<IgnoreEDTRelation>Yes</IgnoreEDTRelation>
+			<Label>@Technorucs:Techno107</Label>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldEnum">
+			<Name>ErrorCode</Name>
+			<Label>@Technorucs:Techno102</Label>
+			<EnumType>Techno_ErrorCode</EnumType>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldGuid">
+			<Name>TransactionID</Name>
+			<AllowEdit>No</AllowEdit>
+			<ExtendedDataType>SysGuid</ExtendedDataType>
+			<IgnoreEDTRelation>Yes</IgnoreEDTRelation>
+			<Label>@Technorucs:Techno106</Label>
+			<Mandatory>Yes</Mandatory>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldString">
+			<Name>UserID</Name>
+			<ExtendedDataType>MCRString100</ExtendedDataType>
+			<IgnoreEDTRelation>Yes</IgnoreEDTRelation>
+			<Label>@Technorucs:Techno105</Label>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldEnum">
+			<Name>Source</Name>
+			<Label>@Technorucs:Techno227</Label>
+			<EnumType>InternalExternal</EnumType>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldEnum">
+			<Name>IsLocationChanged</Name>
+			<Label>@Technorucs:Techno228</Label>
+			<EnumType>NoYes</EnumType>
+		</AxTableField>
+	</Fields>
+	<FullTextIndexes />
+	<Indexes>
+		<AxTableIndex>
+			<Name>HeaderIdx</Name>
+			<AlternateKey>Yes</AlternateKey>
+			<Fields>
+				<AxTableIndexField>
+					<DataField>TransactionID</DataField>
+				</AxTableIndexField>
+			</Fields>
+		</AxTableIndex>
+	</Indexes>
+	<Mappings />
+	<Relations />
+	<StateMachines />
+</AxTable>

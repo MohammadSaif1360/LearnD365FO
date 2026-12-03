@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderPostingJournalService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Batch service class responsible for posting work order journals.
+/// This class is executed as part of a batch process and contains
+/// the business logic required to validate and post work order journals.
+/// </summary>
+class Techno_WorkOrderPostingJournalService extends SysOperationServiceBase
+{
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>postingJournal</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Executes the journal posting process in batch mode.
+    /// This method performs validation and posts the work order
+    /// journal entries within a transactional scope.
+    /// </summary>
+    ///<param name="_contract"></param>
+    public void postingJournal(Techno_WorkOrderPostingJournalContract _contract) 
+    {
+        Techno_WorkOrderSubmissionRequestLinesContract requestLine;
+        Techno_WorkOrderStagingHeader       stagingHeader,stagingHeadeUpdated;
+        Techno_WorkOrderStaginglines        stagingLines;
+        EntAssetWorkOrderTable              assetWorkOrderTable;
+        EntAssetWorkOrderLine               assetWorkOrderLine;
+        InventJournalTable                  inventJournalTable,inventJournalTableUpdate;
+        InventJournalTrans                  inventJournalTrans;
+        EntAssetObjectTable                 entAssetObjectTable;
+        EntAssetJobType                     entAssetJobType;
+        JournalCheckPost                    journalPost;
+        SysInfologEnumerator                enumerator;
+        SysInfologMessageStruct             msgStruct;
+        Exception                           exception;
+        str                                 errorStr;
+        Counter                             i=  0;
+ 
+        try
+        {
+            ttsbegin;
+            select firstonly forupdate stagingHeader
+                where stagingHeader.RecId == _contract.parmStagingRecid()
+                &&      stagingHeader.TransactionId == _contract.parmTransactionId();
+
+            changecompany(stagingHeader.LegalEntityID)
+            {
+                select firstonly assetWorkOrderTable
+                where assetWorkOrderTable.WorkOrderId == stagingHeader.WorkOrderNum;
+                
+                //Creates Journals Header
+                inventJournalTable = EntAssetWorkOrderTableJournals::findOrCreateInventJournalTable(assetWorkOrderTable.RecId);
+
+                //select stagingHeader
+                //    where stagingHeader.TransactionId == _contract.parmTransactionId();
+               
+                while select forupdate stagingLines
+                where stagingLines.TransactionID == stagingHeader.TransactionId
+                    && stagingLines.StagingHeaderRecId == stagingHeader.RecId
+                    && stagingLines.Processed          == NoYes::No
+                {
+                    select entAssetObjectTable
+                        where EntAssetObjectTable.ObjectID == stagingLines.Asset;
+
+                    select entAssetJobType
+                    where entAssetJobType.JobTypeID == stagingLines.MaintenanceJobTypeID;
+
+                    assetWorkOrderLine.clear();
+                    assetWorkOrderLine.initValue();
+                    assetWorkOrderLine.WorkOrder =  assetWorkOrderTable.RecId;
+                    assetWorkOrderLine.Object = entAssetObjectTable.RecId;
+                    assetWorkOrderLine.JobType = entAssetJobType.RecId;
+                    if(assetWorkOrderLine.validateWrite())
+                    {
+                        assetWorkOrderLine.insert();
+                    }
+
+                    //Creates Journals Lines
+                    inventJournalTrans.clear();
+                    inventJournalTrans.initValue();
+                    inventJournalTrans.initFromInventJournalTable(EntAssetWorkOrderTableJournals::findOrCreateInventJournalTable(assetWorkOrderTable.RecId));
+                    inventJournalTrans.TransDate = DateTimeUtil::getSystemDate(DateTimeUtil::getUserPreferredTimeZone());
+                    inventJournalTrans.initFromInventTable(InventTable::find(stagingLines.ItemId));
+                    inventJournalTrans.LineNum = assetWorkOrderLine.LineNumber;
+                    inventJournalTrans.EntAssetWorkOrderLine = assetWorkOrderLine.RecId;
+                    inventJournalTrans.ProjId = assetWorkOrderLine.ProjId;
+                    inventJournalTrans.ActivityNumber = assetWorkOrderLine.ProjActivity;
+                    inventJournalTrans.initFromProjTable(ProjTable::find(inventJournalTrans.ProjId));
+                    inventJournalTrans.initFromProjActivity(ProjActivity::find(inventJournalTrans.ActivityNumber));
+                    InventDim inventDim;
+
+                    // Initialize inventDim
+                    inventDim.clear();
+                    inventDim.initValue();
+
+                    inventDim.InventSiteId     = stagingLines.Site;
+                    inventDim.InventLocationId = stagingLines.WareHouse;
+                    inventDim.wmsLocationId    = stagingLines.Location;
+
+                    inventDim = InventDim::findOrCreate(inventDim);
+                    inventJournalTrans.InventDimId = inventDim.inventDimId;
+                    inventJournalTrans.DefaultDimension = stagingLines.DefaultDimension;
+                    inventJournalTrans.JournalId = inventJournalTable.JournalId;
+                    inventJournalTrans.ItemId = stagingLines.ItemId;
+                    inventJournalTrans.Qty    = stagingLines.Qty;
+                    inventJournalTrans.ProjUnitID = inventJournalTrans.inventTable().inventUnitId();
+               
+                    //if(inventJournalTrans.validateWrite())
+                    //{
+                        inventJournalTrans.insert();
+                    //}
+
+                    //ttsbegin;
+                    //stagingLines.Processed = NoYes::Yes;
+                    //stagingLines.update();
+                    //ttscommit;
+                }
+                //Post Journals Lines
+                journalPost = InventJournalCheckPost::newPostJournal(inventJournalTable);
+                journalPost.parmJournalCheckPostType(JournalCheckPostType::Post);
+                journalPost.runOperation();
+                ttscommit;
+
+                //Posts the attachment from staging table to its corresponding journal
+                DocuRef docuref;
+                select firstonly docuref
+                    where docuref.RefCompanyId == 'dat'
+                    && docuref.RefTableId == stagingHeader.TableId
+                    && docuref.RefRecId == stagingHeader.RecId;
+
+                docuref.RefCompanyId = assetWorkOrderTable.DataAreaId;
+                DocuRef::createFromDocuRef(docuref,assetWorkOrderTable.RecId, assetWorkOrderTable.TableId);
+
+
+                inventJournalTable.reread();
+
+                if(inventJournalTable.Posted == NoYes::Yes)
+                {
+                    ttsbegin;
+                    //select forupdate stagingheader
+                    // where stagingheader.TransactionId == _contract.parmTransactionId();
+                    //if(stagingheader)
+                    //{
+                        stagingheader.Status = Techno_Status::Processed;
+                        stagingheader.ErrorCodes = Techno_ErrorCodes::Success;
+                        stagingheader.Message = '@Technorucs:Techno_341';
+                        if(stagingHeader.validateWrite())
+                        {
+                            stagingHeader.doUpdate();
+                        }
+                    //}
+                    ttscommit;
+                }
+            }
+                      
+            this.sendWOOutbound(stagingHeader);
+        }
+        catch (Exception::Error)
+        {
+            ttsabort;
+            ++i;
+
+            enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+            while (enumerator.moveNext())
+            {
+                msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                exception = enumerator.currentException();
+                errorStr += msgStruct.message();
+            }
+
+            ttsbegin;
+            select forupdate stagingheader
+                    where stagingheader.TransactionId == _contract.parmTransactionId();
+            if(stagingheader)
+            {
+                stagingheader.Status = Techno_Status::Failed;
+                stagingheader.ErrorCodes = Techno_ErrorCodes::Failure;
+                stagingheader.Message = errorStr;
+                if(stagingHeader.validateWrite())
+                {
+                    stagingHeader.doUpdate();
+                }
+            }
+            ttscommit;
+            this.sendWOOutbound(stagingHeader);
+
+        }
+        catch (Exception::CLRError)
+        {
+            ttsabort;
+            System.Exception netExcepn;
+            netExcepn = CLRInterop::getLastException();
+            
+            ttsbegin;
+            select forupdate stagingheader
+                    where stagingheader.TransactionId == _contract.parmTransactionId();
+            if(stagingheader)
+            {
+                stagingheader.Status = Techno_Status::Failed;
+                stagingheader.ErrorCodes = Techno_ErrorCodes::Failure;
+                stagingheader.Message = netExcepn.ToString();
+                if(stagingHeader.validateWrite())
+                {
+                    stagingHeader.doUpdate();
+                }
+            }
+            ttscommit;           
+            this.sendWOOutbound(stagingHeader);
+
+        }
+        catch
+        {
+            ttsabort;
+            ttsbegin;
+            select forupdate stagingheader
+                    where stagingheader.TransactionId == _contract.parmTransactionId();
+            if(stagingheader)
+            {
+                stagingheader.Status = Techno_Status::Failed;
+                stagingheader.ErrorCodes = Techno_ErrorCodes::Failure;
+                stagingheader.Message = "@Technorucs:Techno121";
+                if(stagingHeader.validateWrite())
+                {
+                    stagingHeader.doUpdate();
+                }
+            }
+            ttscommit;
+            
+            this.sendWOOutbound(stagingHeader);
+        }
+     }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>sendWOOutbound</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Sends the work order to the outbound  process
+    /// using the SysOperation framework in asynchronous batch mode.
+    /// </summary>
+    /// <param name="_header">
+    /// The work order staging header record.
+    /// </param>
+    private void sendWOOutbound(Techno_WorkOrderStagingHeader _header)
+    {
+        Techno_WorkOrderSubmissionOutboundTriggerController controller =
+        new Techno_WorkOrderSubmissionOutboundTriggerController();
+
+        Techno_WorkOrderSubmissionOutboundTriggerContract contract =
+        controller.getDataContractObject() as Techno_WorkOrderSubmissionOutboundTriggerContract;
+
+        contract.parmWorkOrderNumber(_header.WorkOrderNum);
+        contract.parmTransactionId(_header.TransactionId);
+        contract.parmStagingRecid(_header.RecId);
+        controller.parmShowDialog(false);
+        controller.parmExecutionMode(SysOperationExecutionMode::ReliableAsynchronous);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>createAttachment</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Responsible for document uploading
+    /// </summary>
+    /// <param name = "_table">common</param>
+    /// <param name = "_base64fileContent"Notes></param>
+    /// <param name = "_fileName">filename</param>
+    /// <param name = "contentType">str</param>
+    public void createAttachment(Common _table, Notes _base64fileContent, Filename _fileName, Str   contentType)
+    {
+        System.IO.MemoryStream      memoryStream;
+        DocuRef                     docuRef;
+        #define.File('File')
+
+        try
+        {
+            if (_table.RecId && _base64fileContent && _fileName)
+            {
+
+                docuRef.clear();
+                docuRef.RefTableId      = _table.TableId;
+                docuRef.RefRecId        = _table.RecId;
+                docuRef.RefCompanyId    = 'dat';
+                docuRef.TypeId          = contentType;//#File;
+                docuRef.Name            = System.IO.Path::GetFileNameWithoutExtension(_fileName);
+                docuRef.DocumentId      = newGuid();
+
+                if (docuRef.validateWrite())
+                {
+                    docuRef.insert();
+                    memoryStream = new System.IO.MemoryStream(System.Convert::FromBase64String(_base64fileContent));
+                    if (memoryStream != null)
+                    {
+                        using (System.IO.MemoryStream fileStream = memoryStream)
+                        {
+                            DocuAction action = docuRef.docuAction();
+                            action.attachFile(docuRef, _fileName, '', fileStream);
+                            Info("@Technorucs:Techno140");
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception::CLRError)
+        {
+
+            System.Exception e = CLRInterop::getLastException();
+            if (e != null)
+            {
+                e = e.InnerException;
+                throw error(e.ToString());
+            }
+
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

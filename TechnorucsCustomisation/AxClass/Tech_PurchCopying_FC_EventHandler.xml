@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_PurchCopying_FC_EventHandler</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// 
+/// </summary>
+class Tech_PurchCopying_FC_EventHandler
+{
+    
+    /// <summary>
+    /// Hold 
+    /// </summary>
+    /// <param name="sender"></param>
+    /// <param name="e"></param>
+    //[FormControlEventHandler(formControlStr(PurchCopying, Technorucs_UserSpecific), FormControlEventType::Modified)]
+    //public static void Technorucs_UserSpecific_OnModified(FormControl sender, FormControlEventArgs e)
+    //{
+    //    
+    //    FormCheckBoxControl control = sender as FormCheckBoxControl;
+    //    FormDataSource fds =  control.formRun().dataSource(formDataSourceStr(PurchCopying, PurchTable)) as FormDataSource;
+    //    fds.executeQuery();
+    //    fds.research();
+    //    fds.refresh();
+    //}
+
+
+}
+]]></Declaration>
+		<Methods />
+	</SourceCode>
+</AxClass>

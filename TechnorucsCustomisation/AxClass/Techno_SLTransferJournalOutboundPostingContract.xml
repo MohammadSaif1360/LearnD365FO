@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLTransferJournalOutboundPostingContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract class used to pass parameters to the SLTransferJournalOutboundPostingService class when running as a batch job.
+/// </summary>
+[DataContract]
+class Techno_SLTransferJournalOutboundPostingContract
+{
+    DataAreaId              legalEntity;
+    str                     journalNameId;
+    guid                    transactionId;
+    Techno_ProcessStatus    status;
+    Techno_ErrorCode        errorCode;
+    str                     message;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntity</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// gets or sets the legal entity for the transfer journal, which will be used in the outbound call to identify the legal entity of the journal
+    /// </summary>
+    /// <param name = "_legalEntity"></param>
+    /// <returns></returns>
+    [DataMember("LegalEntity")]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmJournalNameId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// gets or sets the journal name id for the transfer journal, which will be used in the outbound call to identify the journal name of the journal
+    /// </summary>
+    /// <param name = "_journalNameId"></param>
+    /// <returns></returns>
+    [DataMember("JournalId")]
+    public str parmJournalNameId(str _journalNameId = journalNameId)
+    {
+        journalNameId = _journalNameId;
+        return journalNameId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmStatus</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// gets or sets the status for the transfer journal posting process, which will be used in the outbound call to identify the process status of the transfer journal posting, such as success or failure
+    /// </summary>
+    /// <param name = "_status"></param>
+    /// <returns></returns>
+    [DataMember("Status")]
+    public Techno_ProcessStatus parmStatus(Techno_ProcessStatus _status = status)
+    {
+        status = _status;
+        return status;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmErrorCode</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// gets or sets the error code for the transfer journal posting process, which will be used in the outbound call to identify the error code when the transfer journal posting process fails. The error code is defined in Techno_ErrorCode enum
+    /// </summary>
+    /// <param name = "_errorCode"></param>
+    /// <returns></returns>
+    [DataMember("ErrorCode")]
+    public Techno_ErrorCode parmErrorCode(Techno_ErrorCode _errorCode = errorCode)
+    {
+        errorCode = _errorCode;
+        return errorCode;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmMessage</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// gets or sets the message for the transfer journal posting process, which will be used in the outbound call to provide more details about the transfer journal posting result, such as error message when the posting process fails or success message when the posting process succeeds
+    /// </summary>
+    /// <param name = "_message"></param>
+    /// <returns></returns>
+    [DataMember("Message")]
+    public str parmMessage(str _message = message)
+    {
+        message = _message;
+        return message;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// gets or sets the transaction id for the transfer journal posting process, which will be used in the outbound call to identify the transaction of the transfer journal posting process. The transaction id is generated when creating the transfer journal posting task, and it will be used to correlate the outbound message with the transfer journal posting process
+    /// </summary>
+    /// <param name = "_transactionId"></param>
+    /// <returns></returns>
+    [DataMember("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

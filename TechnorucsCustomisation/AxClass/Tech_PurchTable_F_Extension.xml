@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_PurchTable_F_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// technorus purchtable  form extension
+///   </summary>
+[ExtensionOf(Formstr(PurchTable))]
+final class Tech_PurchTable_F_Extension
+{
+     /// <summary>
+    /// this is purchtable init method extension
+    /// to add the hover functionality
+    /// 
+    /// </summary>
+    /// 
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>init</Name>
+				<Source><![CDATA[
+    public void init()
+    {
+        next init();
+        purchParameters purchParameters;
+        PartList       partListFactBox  = new PartList(this);
+        FormPartReferenceControl formRunFactBox;
+        FormStringControl fd = PurchTable_PurchIdAdvanced;
+        str formname = "@Technorucs:Tech_PurchTableHelpText";
+        select firstonly purchParameters;
+ 
+        // this is for show / hide the Tech_POHelpTextFactBox fact box and
+        // Tech_PurchTableHelpText preview form in purchtable based on
+        // toggle button in Procurement and sourcing parameters Tech_PO_HelpTextToggle field
+        for (int i = 1; i <= partListFactBox.partCount(); i++)
+        {
+            formRunFactBox = partListFactBox.getPartControlById(i);
+ 
+            if(formRunFactBox.name() == formname)
+            {
+ 
+                if(purchParameters.Tech_PO_HelpTextToggle == NoYes::No)
+                {
+                    formRunFactBox.visible(false);
+                }
+                else
+                {
+                    formRunFactBox.visible(true);
+                }
+            }
+ 
+        }
+ 
+        if(purchParameters.Tech_PO_HelpTextToggle == NoYes::No)
+        {
+            fd.previewPartRef();
+        }
+ 
+        else
+        {
+            MenuFunction Tech_PurchTableHelpTextmenuFunction = new MenuFunction(menuItemDisplayStr(Tech_PurchTableHelpText), MenuItemType::Display);
+ 
+            if(hasMenuItemSecurityAccess(Tech_PurchTableHelpTextmenuFunction))
+            {
+                fd.previewPartRef(menuItemDisplayStr(Tech_PurchTableHelpText));
+            }
+        }
+        //// by dillibabu
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

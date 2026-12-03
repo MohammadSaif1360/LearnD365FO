@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLItemCountingPostingJournalController</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// 
+/// </summary>
+class Techno_SLItemCountingPostingJournalController extends SysOperationServiceController
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>new</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Constructor – tell framework which service & method to execute
+    /// </summary>
+    public void new()
+    {
+        super(classStr(Techno_SLItemCountingPostingJournalService),
+            methodStr(Techno_SLItemCountingPostingJournalService,postingJournal),
+            SysOperationExecutionMode::Asynchronous); // default async
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>defaultCaption</Name>
+				<Source><![CDATA[
+    public ClassDescription defaultCaption()
+    {
+        return "@Technorucs:Techno377";
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>construct</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Factory method
+    /// </summary>
+    /// <param name = "_mode">The execution mode indicating whether the operation should run synchronously or asynchronously.</param>
+    /// <returns>controller</returns>
+    public static Techno_SLItemCountingPostingJournalController construct(SysOperationExecutionMode _mode = SysOperationExecutionMode::Asynchronous)
+    {
+        Techno_SLItemCountingPostingJournalController controller = new Techno_SLItemCountingPostingJournalController();
+        controller.parmExecutionMode(_mode);
+        return controller;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// main method
+    /// </summary>
+    /// <param name = "_args"></param>
+    public static void main(Args _args)
+    {
+        Techno_SLItemCountingPostingJournalController controller;
+
+        controller = Techno_SLItemCountingPostingJournalController::construct();
+        controller.parmArgs(_args);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

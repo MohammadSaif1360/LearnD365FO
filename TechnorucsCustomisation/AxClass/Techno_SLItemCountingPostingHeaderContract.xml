@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLItemCountingPostingHeaderContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Contract class to post item counting journal header from scatterlink which contains list of journal lines and attachments
+/// </summary>
+[DataContract]
+ public class Techno_SLItemCountingPostingHeaderContract
+{
+    DataAreaId          legalEntity;
+    str                 journalNameId;
+    InventSiteId        site;
+    InventLocationId    warehouse;
+    guid                transactionId;
+    List                attachment,lines;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntity</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the legal entity for the journal header.
+    /// </summary>
+    /// <param name = "_legalEntity"></param>
+    /// <returns></returns>
+    [DataMember("LegalEntity")]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmJournalNameId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the journal name ID for the journal header.
+    /// </summary>
+    /// <param name = "_journalNameId"></param>
+    /// <returns></returns>
+    [DataMember("JournalId")]
+    public str parmJournalNameId(str _journalNameId = journalNameId)
+    {
+        journalNameId = _journalNameId;
+        return journalNameId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmSite</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the site ID for the journal header.
+    /// </summary>
+    /// <param name = "_site"></param>
+    /// <returns></returns>
+    [DataMember("Site")]
+    public InventSiteId parmSite(InventSiteId _site = site)
+    {
+        site = _site;
+        return site;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWarehouse</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// // Gets or sets the warehouse ID for the journal header.
+    /// </summary>
+    /// <param name = "_warehouse"></param>
+    /// <returns></returns>
+    [DataMember("Warehouse")]
+    public InventLocationId parmWarehouse(InventLocationId _warehouse = warehouse)
+    {
+        warehouse = _warehouse;
+        return warehouse;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the transaction ID for the journal header.
+    /// </summary>
+    /// <param name = "_transactionId"></param>
+    /// <returns></returns>
+    [DataMember("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLines</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the list of journal lines for the item counting journal.  Each line in the list should be of type <c>Techno_SLItemCountingPostingLineContract</c>.
+    /// </summary>
+    /// <param name = "_lines"></param>
+    /// <returns></returns>
+    [DataMember('Lines'),
+    DataCollection(Types::Class, classStr(Techno_SLItemCountingPostingLineContract)),
+    AifCollectionTypeAttribute('Lines', Types::Class, classStr(Techno_SLItemCountingPostingLineContract)),
+    AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_SLItemCountingPostingLineContract))]
+
+    public List parmLines(List _lines = lines)
+    {
+        lines = _lines;
+        return lines;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmAttachment</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the list of journal lines for the item counting journal.  Each line in the list should be of type <c>Techno_SLItemCountingPostingLineContract</c>.
+    /// </summary>
+    /// <param name = "_attachment"></param>
+    /// <returns></returns>
+    [DataMember('Attachemnt'),
+    DataCollection(Types::Class, classStr(Techno_SLItemCountingPostingAttachmentContract)),
+    AifCollectionTypeAttribute('attachement', Types::Class, classStr(Techno_SLItemCountingPostingAttachmentContract)),
+    AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_SLItemCountingPostingAttachmentContract))]
+    public List parmAttachment(List _attachment = attachment)
+    {
+        attachment = _attachment;
+        return attachment;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

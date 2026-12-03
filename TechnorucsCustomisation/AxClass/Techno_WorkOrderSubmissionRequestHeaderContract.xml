@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderSubmissionRequestHeaderContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+///  Data contract class used to receive Work Order submission request from Scatterlink.
+/// </summary>
+
+[DataContract]
+class Techno_WorkOrderSubmissionRequestHeaderContract
+{
+    DataAreaId                      legalEntity;
+    EntAssetWorkOrderTypeID         workOrderType;
+    str                             description;
+    guid                            transactionId;
+    EntAssetWorkOrderID             workOrderNumber;
+    List                            lineList,attachment;
+    
+
+      
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntity</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the legal entity in which the work order exists.
+    /// </summary>
+    /// <param name="_legalEntity">The company identifier.</param>
+    /// <returns>The legal entity value.</returns>
+    [DataMemberAttribute("LegalEntity")]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWorkOrderNum</Name>
+				<Source><![CDATA[
+    ///<summary>
+    ///Gets or sets the work order number.
+    ///</summary>
+    ///<param name="_workOrderNumber">The work order identifier.</param>
+    ///<returns>The work order number.</returns>
+    [DataMemberAttribute("WorkOrderNumber")]
+    public EntAssetWorkOrderID parmWorkOrderNum(EntAssetWorkOrderID _workOrderNumber = workOrderNumber)
+    {
+        workOrderNumber = _workOrderNumber;
+        return workOrderNumber;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWorkOrderType</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the work order type.
+    /// </summary>
+    /// <param name="_workOrderType">The work order type RecId.</param>
+    /// <returns>The work order type value.</returns>
+
+    [DataMemberAttribute("WorkOrderType")]
+    public EntAssetWorkOrderTypeID parmWorkOrderType(EntAssetWorkOrderTypeID _workOrderType = workOrderType)
+    {
+        workOrderType = _workOrderType;
+        return workOrderType;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmDescription</Name>
+				<Source><![CDATA[
+    ///<summary>
+    /// Gets or sets the work order description.
+    /// </summary>
+    /// <param name="_description">The description text.</param>
+    /// <returns>The description value.</returns>
+    [DataMemberAttribute("Description")]
+    public str parmDescription(str _description = description)
+    {
+        description = _description;
+        return description;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the transaction identifier for integration tracking.
+    /// </summary>
+    /// <param name="_transactionId">The unique transaction GUID.</param>
+    /// <returns>The transaction identifier.</returns>
+    [DataMemberAttribute("TransactionId")]
+    public guid parmTransactionId(guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLines</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the collection of work order submission lines.
+    /// </summary>
+    /// <param name="_lineList">
+    /// A list of <c>Techno_WorkOrderSubmissionRequestLinesContract</c> records.
+    /// </param>
+    /// <returns>The list of submission lines.</returns>
+    [
+        DataMemberAttribute('workOrderLines'),
+        DataCollection(Types::Class, classStr(Techno_WorkOrderSubmissionRequestLinesContract)),
+        AifCollectionTypeAttribute('workOrderLines', Types::Class, classStr(Techno_WorkOrderSubmissionRequestLinesContract)),
+        AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_WorkOrderSubmissionRequestLinesContract))
+    ]
+    public List parmLines(List _lineList = lineList)
+    {
+        lineList = _lineList;
+        return lineList;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmAttachment</Name>
+				<Source><![CDATA[
+    [
+        DataMemberAttribute("Attachment"),
+        DataCollection(Types::Class, classStr(Techno_WorkOrderAttachmentContract)),
+        AifCollectionTypeAttribute('Attachment', Types::Class, classStr(Techno_WorkOrderAttachmentContract)),
+        AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_WorkOrderAttachmentContract))
+    ]
+    public List parmAttachment(List _attachment = attachment)
+    {
+        attachment = _attachment;
+        return attachment;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

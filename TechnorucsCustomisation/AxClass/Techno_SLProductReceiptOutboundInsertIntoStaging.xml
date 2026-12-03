@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLProductReceiptOutboundInsertIntoStaging</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Inserts PR done from D365FO and triggers outbound call
+/// </summary>
+class Techno_SLProductReceiptOutboundInsertIntoStaging
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>insertIntoScatterlinkStaging</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Inserts product receipt data into the Scatterlink
+    /// staging tables based on the provided header record.
+    /// </summary>
+    /// <returns>
+    /// The RecId of the newly created staging record.
+    /// </returns>
+    public RecId insertIntoScatterlinkStaging(RecId recid)
+    {
+
+        Techno_SLProductReceiptStagingHeader  header;
+        Techno_SLProductReceiptStagingLines   line;
+        VendPackingSlipJour                   jour;
+        VendPackingSlipTrans                  trans;
+        InventDim                             dim;
+        EcoResCategory                        category;
+
+        List            lineList;
+        ListEnumerator  enumerator;
+        RecId           headerRecId;
+
+        select firstonly jour where jour.RecId == recid;
+        {
+            select firstonly header
+                order by header.CreatedDateTime desc
+                where header.PurchaseOrderID == jour.PurchId
+                   && header.ProductReceipt == jour.PackingSlipId
+                   && header.Source == InternalExternal::External;
+
+            if(!header.RecId)
+            {
+
+                ttsbegin;
+
+                header.clear();
+                header.LegalEntityId     = jour.DataAreaId;
+                header.PurchaseOrderId   = jour.PurchId;
+                header.VendorAccountID   = jour.OrderAccount;
+                header.VendorName        = VendTable::find(jour.OrderAccount).name();
+                header.ProductReceipt    = jour.PackingSlipId;
+                header.ProductReceiptDate= jour.DeliveryDate;
+                header.Status            = Techno_ProcessStatus::Processed;
+                header.Message           = "@Technorucs:Techno209";
+                header.ErrorCode         = Techno_ErrorCode::Success;
+                header.Source            = InternalExternal::Internal;
+                header.UserID            = curUserId();
+                header.TransactionId     = newGuid();
+
+                header.insert();
+                headerRecId = header.RecId;
+               
+                while select trans
+                    where trans.VendPackingSlipJour == jour.RecId
+                    join dim
+                    where trans.InventDimId == dim.inventDimId
+                    join category
+                    where trans.ProcurementCategory == category.RecId
+                {
+                    line.clear();
+
+                    line.LegalEntityID       = trans.DataAreaId;
+                    line.PurchaseOrderId     = trans.OrigPurchid;
+                    line.ProductReceipt      = trans.PackingSlipId;
+                    line.ItemId              = trans.ItemId;
+                    line.ExternalItemId      = trans.ExternalItemId;
+                    line.Qty                 = trans.Qty;
+                    line.LotId               = trans.InventTransId;
+                    line.ProcurementCategory = category.Name;
+                    line.Site                = dim.InventSiteId;
+                    line.Warehouse           = dim.InventLocationId;
+                    line.Location            = dim.wMSLocationId;
+                    line.SerialNumber        = '';
+                    line.TransactionId       = header.TransactionID;
+
+                    line.insert();
+                }
+                ttscommit;
+
+                Techno_SLProductReceiptOutboundPostingController controller = new Techno_SLProductReceiptOutboundPostingController();
+                Techno_SLProductReceiptOutboundTriggerContract contract = controller.getDataContractObject() as Techno_SLProductReceiptOutboundTriggerContract;
+                contract.parmRecId(headerRecId);
+                controller.parmShowDialog(false);
+                controller.parmExecutionMode(SysOperationExecutionMode::ReliableAsynchronous);
+                controller.startOperation();  
+            }
+        }
+        return headerRecId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

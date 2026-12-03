@@ -1,0 +1,412 @@
+﻿AllUsers=All users
+CopyLinesScope=Copy lines scope
+CurrentUser=Current user
+ExternalItemCodeEnable=External item code enable
+NewLabel1=New Text
+NewLabel2=New Texts
+NewLabel3=New Text
+NewLabel4=New Texts
+NewLabel5=New Text
+NewLabel6=test
+POhelptext=PO help text
+POToggleHelpText=To enable disable help text for the purchase order line details in all purchase order  form
+PO_HelpText=Purchase order help text
+Show_more=Show more
+Techno101=Product receipt date
+Techno102=Error code
+Techno103=Receipt status
+Techno104=Overview
+Techno105=User ID
+Techno106=Transaction ID
+Techno107=Message
+Techno108=This table stores the header PO data received from scatterlink
+Techno109=RFID product receipt staging header
+Techno110=Procurement category
+Techno111=Quantity
+Techno112=RFID product receipt staging lines
+Techno113=This table stores the PO lines data received from scatterlink
+Techno114=RFID product receipt maintain
+Techno115=RFID product receipt view
+Techno116=PO not found.
+ ;Message when PO not found
+Techno117=PO-1234
+ ;Searching for Po Number 1234
+Techno118=Product receipt posted for PO : 
+ ;Message of posting Receipt
+Techno119=Process failed
+ ;Message Process Failed
+Techno120=RFID Product Receipt Processing Job
+Techno121=Posting failed
+Techno122=No staging lines found for this transaction.
+Techno123=Product receipt posted successfully.
+Techno124=Purchase order %1 not found.
+Techno125=Staging details not matched with original purchase order line.
+Techno126=RFID product receipt staging
+Techno127=. 
+Techno128=Header and line %1  legal entity does not match
+Techno129=Header and line %1 Product Receipt should match
+Techno130=Header and line %1 purchaseID should be same
+Techno131=LegalEntityId is mandatory.
+Techno132=PurchaseOrderId is mandatory.
+Techno133=VendorAccountId is mandatory.
+Techno134=ProductReceiptId is mandatory.
+Techno135=ProductReceiptDate is mandatory.
+Techno136=Line %1 : LegalEntityId is mandatory.
+Techno137=Line %1 : PurchaseOrderId is mandatory.
+Techno138= ItemId is mandatory. 
+Techno139=Product Receipt inserted successfully
+Techno140=File is uploaded successfully
+Techno141=Line %1 : ProductreceiptId is mandatory.
+Techno142=Line %1 : ItemId is mandatory.
+Techno143=Line %1: Quantity is mandatory.
+Techno144=Line %1: LotID is mandatory.
+Techno145=Techno purchase order confirmation lines
+Techno146=Data entity staging table for Techno_PurchPurchaseOrderConfirmationLine
+Techno147=Techno purchase order confirmation header
+Techno148=Dat entity staging table for - techno purchase order confirmatio header
+Techno149=RFID purchase order confirmation header entity
+Techno150=The Techno_PurchPurchaseOrderConfirmationHeaderEntity data entity contains information about purchase order confirmation headers
+Techno151=RFID purchase order confirmation lines entity
+Techno152=The Techno_PurchPurchaseOrderConfirmationLineEntity data entity contains information about purchase order confirmation headers
+Techno154=All items corresponding to this PO:%1 have been received
+Techno155=Purch Purchase Order Confirmation Line Entity Security Duty
+Techno156=Purch Purchase Order Confirmation Header Entity Security Duty
+Techno157=The form control was not found.   
+Techno158=Unable to get the form context.   
+Techno159=Required form data sources PurchTable or PurchLine were not found. 
+Techno160=Please select a purchase order header and a line before duplicating.
+Techno161=Please enter a duplication count greater than zero.
+Techno162=Current maximum line number for PO %1 is %2. 
+Techno163=An error occurred while inserting duplicate line number %1.
+Techno164=Successfully duplicated the line %1 time(s).  
+Techno165= An unexpected error occurred during line duplication. Please try again.
+Techno166=Required form data sources PurchReqTable or PurchReqLine were not found.
+Techno167=Please select a requisition header before duplicating lines.
+Techno168=Please select a requisition line to duplicate.
+Techno169=Failed to fetch the next line number. Using default value 0.
+Techno170= Duplicate line %1 created successfully with Line Number %2 (Item: %3).
+Techno171=Duplicate Lines  
+Techno172=Enter the number of duplications:
+Techno173=Duplication cancelled by user.
+Techno174=Duplicate Purchase Order Lines     
+Techno175=An unexpected error occurred while processing the duplicate request.
+Techno176=User entered duplication count: %1 
+Techno177=Base editItemName failed. Returning original product name.
+Techno178=PR vendor does not match PO vendor.
+Techno179=Purchase Requisition must be Approved.
+Techno180=Please select a Purchase Requisition line.
+Techno181=Vendor missing on selected PR line.
+Techno182=No Purchase Order selected.
+Techno183=Invalid Purchase Order selected.
+Techno184=Failed to add PR line to PO. Check Infolog.
+Techno185=PR line added to PO %1
+Techno186=Purchase Requisition %1 has no lines
+Techno187=Vendor is missing on Purchase Requisition %1 line. Please specify a vendor before creating PO.
+Techno188=Purchase Order %1 created successfully from PR %2.
+Techno189=PO creation executed, but PO number could not be retrieved.
+Techno190=Create PO
+ ;Used to create PO
+Techno191=Add To Existing PO
+Techno192=Purchase Orders
+Techno193=Add
+Techno194=Please select a Purchase Order.
+Techno195=Close
+Techno196=POButtonGroupControl1
+Techno197=%1,%2
+Techno198= Mixed vendors not allowed
+Techno200=Token generation failed: %1
+Techno201=RFID integration parameters
+Techno202=Integration parameters
+Techno203=Token successfully generated
+Techno204=Inner exception = 
+Techno205=LotID - %1 does not match with the original Purchaseorderline's LotID - %2
+Techno206=Total qty specified is - %1, which is more than the remaining available qty - %2, for line with LotID - %3
+Techno207=This table holds the integration parameters related to Scatterlink
+Techno208=Techno_SLProductReceiptView
+Techno209=Processed from within the system
+Techno210=RFID Outbound posting
+Techno211=Public key
+Techno212=Secret key
+Techno213=Base URL
+Techno214=Endpoint URL
+Techno215=RFID integration parameters
+Techno216=RFID integration parameters maintain
+Techno217=RFID integration parameters view
+Techno218=RFID On hand inventory
+Techno219=RFID on hand inventory maintain
+Techno220=RFID on hand inventory view
+Techno221=RFID purchase order confirmation header entity maintain
+Techno222=RFID purchase order confirmation header entity view
+Techno223=RFID purchase order confirmation line entity maintain
+Techno224=RFID purchase order confirmation line entity view
+Techno225=Requester name
+Techno226=Orderer name
+Techno227=Source
+Techno228=Is location changed
+Techno229=Setup Integration parameters for RFID
+Techno230=No existing Purchase Order is available for the selected Vendor. Please create a new Purchase Order and try again.
+Techno231=Status
+Techno232=Not Processed
+Techno233=Processed
+Techno234=Work order staging header
+Techno235=This table stores the header work order data received from scatterlink
+Techno236=This table stores the lines work order data received from scatterlink
+Techno237=Work order staging lines
+Techno238=Failed
+Techno239=Error code
+Techno240=Created TimeStamp
+Techno241=RFID checkout 
+ ;RFID Checkout Staging
+Techno242=Financial Dimension
+Techno243=Maintenance Job Type
+Techno244=Overview
+Techno245=Lines
+Techno246=Work Order
+Techno247=Work order type
+Techno248=Work order number
+Techno249=Error occurred while creating Work Order.
+techno250=Work Order Number is mandatory.
+Techno251=Work  Order Number  - %1 not valid
+Techno252=Legal Entity is mandatory.
+Techno253=Description is mandatory.
+Techno254= Description %1 is not valid.
+Techno255=Transaction Id is mandatory.
+Techno256=WorkOrder type is mandatory.
+Techno257=Asset is mandatory.
+Techno258=Maintenance Job Type is mandatory.
+Techno259=ItemId is mandatory.
+Techno260=Item %1 is not valid
+Techno261=Quantity is mandatory.
+Techno262=Site is mandatory.
+Techno263=site %1 is not valid
+Techno264=Warehouse  is mandatory.
+Techno265=Warehouse %1 is not valid
+Techno266=Location is mandatory.
+Techno267=location %1  is not valid
+Techno268= TransactionId is mandatory.
+Techno269=Financial Dimension is mandatory.
+Techno270=Worker Order is created
+ ;Worker Order is created
+Techno271=RFID Checkout Work Order Creation Outbound
+ ;RFID Checkout Work Order Creation Outbound
+Techno272=RFID Checkout Work Order Submission Outbound
+ ;RFID Checkout Work Order Submission Outbound
+Techno273=RFID Checkout Staging Maintain
+ ;RFID Checkout Staging Maintain
+Techno274=RFID Checkout Staging View
+ ;RFID Checkout Staging View
+Techno275=RFID Checkout Integration Parameters Maintain
+ ;RFID Checkout Integration Parameters Maintain
+Techno276=RFID Checkout Integration Parameters View
+ ;RFID Checkout Integration Parameters View
+Techno277=RFID Checkout Integration Parameters
+ ;RFID Checkout Integration Parameters
+Techno278=Work order journal posting in batch
+ ;Work order journal posting in batch
+Techno350=RFID item counting posting lines
+Techno351=This table stores the journal lines for item counting data received from scatterlink for posting the journal
+Techno352=Financial dimensions
+Techno353=RFID item counting posting header
+Techno354=This table stores the header data for inventory journal posting received from scatterlink
+Techno355=Counting endpoint URL
+Techno356=RFID item counting journal service
+Techno357=RFID item counting posting service
+Techno358=RFID item counting maintain
+Techno359=RFID item counting view
+Techno360=RFID item counting journal
+Techno361=RFID item counting
+Techno362=Journal details inserted successfully
+Techno363=Please provide journalId
+Techno364=JournalId doesn't exists in journal table
+Techno365=Site %1 does not exist
+Techno366=Warehouse %1 does not exist
+Techno367=Please provide transactionid for line %1
+Techno368=Header and Line %1 transactionId should be same
+Techno369=ItemId is mandatory for line %1
+Techno370=Line %1 site should be same as header site
+Techno371=Line %1 warehouse should be same as header warehouse
+Techno372=Location is mandatory for line %1
+Techno373=Dimension %1 not found.
+Techno374=Value %1 not found for dimension %2.
+Techno375=Outbound RFID item counting posting
+Techno376=Counting journal posted successfully
+Techno377=RFID item counting posting
+Techno378=JournaId already exists for this location %1, JournalId is %2
+Techno379=Warehouse %1 is not connected to site %2
+Techno380=Journal name %1 not found
+Techno381=Item counting journal created successfully
+Techno382=RFID warehouse items
+Techno383=RFID invent trans
+Techno384=Custom entity for warehosue items used in RFID Integration
+Techno385=Custom entity for Inventory transactions used in RFID integration
+Techno386=RFID invent item location maintain
+Techno387=RFID invent item location view
+Techno388=Critical spares
+Techno389=External id
+Techno390=External item id
+Techno391=Item description
+Techno392=Location %1 does not exist in warehouse %2
+Techno393=Status
+Techno394=Include in journal
+Techno395=LotId - %1 belongs to site - %2, Cannot register it to site - %3
+Techno396=Location - %1 does not exists in warehouse - %2
+Techno397=Please specify inventory dimensions for - %1
+Techno398=Invent on hand data entity
+Techno399=Invent trans data entity
+Techno401=RFID
+Techno402=Legal Entity is missing. 
+Techno403=Journal Name is missing. 
+Techno404=Transaction Id is missing. 
+Techno405=At least one line is required. 
+Techno406=Mandatory fields for header are missing.
+Techno407=Please specify mandatory fields for lines.
+Techno408=Transfer journal details inserted successfully.
+Techno409=Item Id is missing for line %1.
+Techno410=Item Id %1 not found for line %2.
+Techno411=FromSite is missing for line %1.
+Techno412=FromSite %1 does not exist for line %2.
+Techno413=ToSite is missing for line %1.
+Techno414=ToSite %1 does not exist for line %2.
+Techno415=FromWarehouse is missing for line %1.
+Techno416=FromWarehouse %1 does not exist for line %2.
+Techno417=FromWarehouse %1 does not belong to FromSite %2 for line %3.
+Techno418=ToWarehouse is missing for line %1.
+Techno419=ToWarehouse %1 does not exist for line %2.
+Techno420=ToWarehouse %1 does not belong to ToSite %2 for line %3.
+Techno421=FromLocation is missing for line %1.
+Techno422=FromLocation %1 does not exist for line %2.
+Techno423=ToLocation is missing for line %1.
+Techno424=ToLocation %1 does not exist for line %2.
+Techno425=Quantity should be greater than zero for line %1.
+Techno426=Unit is missing for line %1.
+Techno427=RFID transfer journal header
+Techno428=This table serves as the staging header for transfer journal requests received \nfrom ScatterLink (SL). It stores the incoming payload from the SL integration \nbefore the transfer journal is created and posted in D365 F&O.
+Techno429=RFID transfer journal lines
+Techno430=From site
+Techno431=To site
+Techno432=From warehouse
+Techno433=To warehouse
+Techno434=From location
+Techno435=To location
+Techno436=This table serves as the staging lines for transfer journal requests received \nfrom ScatterLink (SL). It stores the line-level inventory details for each \ntransfer journal request.
+Techno437=RFID transfer journal
+Techno438=RFID transfer journal posting
+Techno439=Transfer end point URL
+Techno440=Transfer journal lines validation failed : %1
+Techno441=Transfer journal posted successfully.
+Techno442=Posting transfer journal failed due to unexpected error.
+Techno443=RFID transfer journal view
+Techno444=RFID transfer journal maintain
+Techno445=Location %1 does not exist in warehouse %2 , line %3
+Techno446=Item %1 does not exists, line %2
+Techno447=The item %1 is on hold for inventory transactions, line %2
+Techno448=Item %1 - Journal line validation failed: %2
+Techno449=Transfer journal header validation failed : %1
+Techno450=RFID transfer journal outbound posting
+Technorucs=Technorucs
+Techno_278=Approver
+Techno_279=Approver1
+Techno_280=Approver2
+Techno_281=Dimension Combination Approval List
+Techno_282=Workflow Approval Lists
+Techno_283=Dimension combination approval list
+Techno_284=Financial dimensions
+Techno_285=PR Workflow Approval List
+Techno_286=Workflow Approval Users
+Techno_287=Dimension combination participants
+Techno_288=This table stores pr workflow approval list
+Techno_289=This tables stores pr workflow approval users
+Techno_290=Approver3
+Techno_291=Approver4
+Techno_292=Approver5
+Techno_293=legal entity %1 is not valid
+Techno_294=Lines
+Techno_295=Header
+Techno_296=Journal Posting in batch
+Techno_297=Work order creation endpoint URL
+ ;Work Order  Creation Endpoint URL
+Techno_298=Work Order  Submission Endpoint URL
+ ;Work Order  Submission Endpoint URL
+Techno_299=Work Order Created Successfully
+Techno_300=Work order type %1 is not valid
+Techno_301=RFID checkout work order close process
+ ;RFID Checkout Work Order Close Process
+Techno_302=Work order creation process in batch
+ ;Work order creation process in batch
+Techno_303=Work order close process maintain
+ ;Work order close process maintain
+Techno_304=Work order close process view
+ ;Work order close process view
+Techno_305=RFID adjustment journal header
+ ;RFID adjustment journal header
+Techno_306=RFID adjustment journal lines
+ ;RFID adjustment journal lines
+Techno_307=RFID adjustment journal
+ ;RFID Adjustment Journal
+Techno_308=RFID Adjustment Journal Process
+ ;RFID Adjustment Journal Process
+Techno_309=Journal Name is mandatory
+ ;Journal Name is mandatory
+Techno_310=ItemId is mandatory for line %1
+ ;ItemId is mandatory for line %1
+Techno_311=Location is mandatory for line %1
+ ;Location is mandatory for line %1
+Techno_312=Site is mandatory for line %1
+ ;Site is mandatory for line %1
+Techno_313=Warehouse is mandatory for line %1
+ ;Warehouse is mandatory for line %1
+Techno_314=Quantity is mandatory for line %1
+ ;Quantity is mandatory for line %1
+Techno_315=Unit is mandatory for line %1
+ ;Unit is mandatory for line %1
+Techno_316=Financial Dimensions are mandatory for line %1
+ ;Financial Dimensions are mandatory for line %1
+Techno_317=Journal details are inserted successfully
+ ;Journal details are inserted successfully
+Techno_318=RFID adjustment journal 
+ ;RFID-Adjustment journal completion
+Techno_319=RFID adjustment journal maintain
+ ;RFID-Adjustment Journal Maintain
+Techno_320=RFID adjustment journal view
+ ;RFID-Adjustment Journal View
+Techno_321=Adjustment Journal Endpoint URL
+ ;Adjustment Journal Endpoint URL
+Techno_322=Adjustment journal outbound process.
+ ;Adjustment journal outbound process.
+Techno_323=Journal name %1 not found
+ ;Journal name %1 not found
+Techno_324=Adjustment journal posted successfully
+ ;Adjustment journal posted successfully
+Techno_325=Item Id %1 doesn't exists for line %2
+ ;Item Id %1 doesn't exists for line %2
+Techno_326=Warehouse %1 is not connected to %2 site for line %3
+ ;Warehouse %1 is not connected to %2 site for line %3
+Techno_327=Site %1 is not valid for line %2
+ ;Site %1 is not valid for line %2
+Techno_328=Warehouse %1 is not valid for line %2
+ ;Warehouse %1 is not valid for line %2
+Techno_329=Location %1 does not exist in warehouse %2 , line %3
+ ;Location %1 is not valid for line %2
+Techno_330=Dimension %1 not found
+ ;Dimension %1 not found
+Techno_331=Value %1 not found for dimension %2
+ ;Value %1 not found for dimension %2
+Techno_332=Header and Line transactionId should be same for line %1
+ ;Header and Line transactionId should be same for line %1
+Techno_333=This table stores the adjustment journal lines received from scatterlink 
+Techno_334=Posting adjustment journal failed due to unexpected error.
+Techno_335=Work order submission inserted successfully
+Techno_336=Transaction Id is already exists
+Techno_337=header and line %1 transactionId should be same
+Techno_338=Work order doesn't exists
+Techno_339=Work order type %1 is not valid
+Techno_340=Legal entity %1 does not exist
+Techno_341=Work order journal posted successfully
+Tech_POHelpTextFactBox=Tech_POhelptextfactbox
+ ;for use form name in code no space required
+Tech_PurchTableHelpText=Tech_PurchTableHelpText
+ ;for use form name in code no space required
+Total_lines=Total lines
+VendorAccount=Vendor account
+VendorExternalItemId=External item
+VendorName=Vendor name

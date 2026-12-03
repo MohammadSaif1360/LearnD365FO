@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLProductReceiptPostService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Class to post product receipt
+/// </summary>
+class Techno_SLProductReceiptPostService extends SysOperationServiceBase
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>processProductReceipt</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Method responsible for posting of product receipt
+    /// </summary>
+    /// <param name = "contract">Contract class having recid as parmmethod </param>
+    public void processProductReceipt(Techno_SLProductReceiptPostContract  contract)
+    {
+        Techno_SLProductReceiptStagingHeader prStagingHeader;
+
+        select firstonly forupdate prStagingHeader
+            where prStagingHeader.RecId == contract.parmPRStagingRecid();
+
+        if (prStagingHeader.ProductReceipt)
+        {
+            changecompany(prStagingHeader.LegalEntityID)
+            {
+                ttsbegin;
+                if(this.validateHeaderAndLines(prStagingHeader))
+                {
+                    this.registerInventory(prStagingHeader);
+                    this.postProductReceipt(prStagingHeader);
+                }
+                ttscommit;
+
+                prStagingHeader.reread();
+                this.sendPROutbound(prStagingHeader);                
+            }
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>sendPROutbound</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Calls the batch job to send an outbound callback
+    /// for product receipt data received from Scatterlink.
+    /// </summary>
+    /// <param name="_header">
+    /// Staging header record containing product receipt information
+    /// required to trigger the outbound callback process.
+    /// </param>
+    private void sendPROutbound(Techno_SLProductReceiptStagingHeader _header)
+    {
+        Techno_SLProductReceiptOutboundPostingController controller =
+        new Techno_SLProductReceiptOutboundPostingController();
+
+        Techno_SLProductReceiptOutboundTriggerContract contract =
+        controller.getDataContractObject() as Techno_SLProductReceiptOutboundTriggerContract;
+
+        contract.parmRecId(_header.RecId);
+        contract.parmProductReceiptId(_header.ProductReceipt);
+        controller.parmShowDialog(false);
+        controller.parmExecutionMode(SysOperationExecutionMode::ReliableAsynchronous);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validateHeaderAndLines</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// validate the data received from scatterlink before posting the product receipt. It will check whether the purchase order exists or not, if the purchase order is already received, whether the lot id received from scatterlink matches with the lot id in purchase line and whether the quantity received is less than or equal to remaining quantity to receive in purchase line. It will also validate the warehouse and location details received from scatterlink for that particular lot id. Based on the validation, it will update the status of staging header record which will be used to trigger outbound callback to scatterlink with appropriate message.
+    /// </summary>
+    /// <param name = "_header"> Data received from scatterlink</param>
+    /// <returns> message</returns>
+    public boolean validateHeaderAndLines(Techno_SLProductReceiptStagingHeader _header)
+    {
+        PurchTable                          purchTable;
+        PurchLine                           purchLine;
+        Techno_SLProductReceiptStagingLines stagingLine;
+        InventLocation                      inventLocation;
+        WMSLocation                         wmsLocation;
+        str err;
+        real Qty =0;
+
+        purchTable = PurchTable::find(_header.PurchaseOrderId);
+        if (!purchTable)
+        {
+            err = strFmt("@Technorucs:Techno124", _header.PurchaseOrderId);
+            
+            _header.Status    = Techno_ProcessStatus::Failed;
+            _header.ErrorCode = Techno_ErrorCode::Failure;
+            _header.Message   = err;
+            _header.update();
+
+            return false;
+        }
+        if(purchTable && purchTable.PurchStatus == PurchStatus::Received)
+        {
+            err = strFmt("@Technorucs:Techno154", _header.PurchaseOrderID);
+
+            _header.Status    = Techno_ProcessStatus::Failed;
+            _header.ErrorCode = Techno_ErrorCode::Failure;
+            _header.Message   = err;
+            _header.update();
+
+            return false;
+        }       
+        select firstonly stagingLine
+            where stagingLine.TransactionId  == _header.TransactionId;
+
+        if (!stagingLine)
+        {
+            err =  "@Technorucs:Techno122";
+        }
+
+        while select sum(Qty),LotID
+            from stagingLine
+            group by LotID
+            where stagingLine.TransactionId ==  _header.TransactionId
+        {
+            select firstonly purchLine
+                where purchLine.PurchId    == purchTable.PurchId
+                && purchLine.InventTransId == stagingLine.LotID;
+
+            if(stagingLine.LotID != purchLine.InventTransId)
+            {
+                err+= strFmt("@Technorucs:Techno205",stagingLine.LotID, purchLine.InventTransId);
+                continue;
+            }
+            
+            if(stagingLine.Qty > purchLine.RemainPurchPhysical)
+            {
+                err += strfmt("@Technorucs:Techno206",stagingLine.Qty,purchLine.RemainPurchPhysical, purchLine.InventTransId);
+                continue;
+            }
+        }
+        while select stagingLine
+            where stagingLine.TransactionId == _header.TransactionId
+        {
+            select firstonly purchLine
+                where purchLine.PurchId    == purchTable.PurchId
+                && purchLine.InventTransId == stagingLine.LotID;
+
+            if(purchLine.ItemId)
+            {
+                InventTrans inventTrans = InventTrans::findTransId(purchLine.InventTransId);
+                InventDim inventDim = inventTrans.inventDim();
+                if(inventDim.InventSiteId != stagingLine.Site)
+                {
+                    err += strFmt("@Technorucs:Techno395", purchLine.InventTransId, inventDim.InventSiteId, stagingLine.Site);
+                    continue;
+                }
+                select firstonly inventLocation
+                    where inventLocation.InventSiteId == stagingLine.Site
+                    &&  inventLocation.InventLocationId == stagingLine.Warehouse;
+
+                if(!inventLocation)
+                {
+                    err += strFmt("@Technorucs:Techno379",stagingLine.Warehouse,stagingLine.Site);
+                    continue;
+                }
+                if(inventLocation)
+                {
+                   if(!WMSLocation::exist(stagingLine.Location, stagingLine.Warehouse))
+                   {
+                       err += strFmt("@Technorucs:Techno396", stagingLine.Location, stagingLine.Warehouse);
+                       continue;
+                   }
+                }
+
+            }
+        }
+        if (err)
+        {
+            _header.Status  = Techno_ProcessStatus::Failed;
+            _header.ErrorCode = Techno_ErrorCode::Failure;
+            _header.Message = err;
+            _header.update();
+        }
+        return err == '';
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>registerInventory</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Register inventory based on the data received from Scatterlink before posting the product receipt. This is required to make sure that the inventory is reserved for that particular location as specified and available when we try to post the product receipt.
+    /// </summary>
+    /// <param name = "_header">_header</param>
+    public void registerInventory(Techno_SLProductReceiptStagingHeader _header)
+    {
+        Techno_SLProductReceiptStagingLines prStagingLines;
+        PurchTable              purchTable = PurchTable::find(_header.PurchaseOrderId);
+        PurchLine               purchLine;
+        InventDim               inventDim;
+        InventTransWMS_Register inventTransWMS_register;
+        TmpInventTransWMS       tmpInventTransWMS;
+        InventTrans             inventTrans;
+
+        inventTransWMS_register  = InventTransWMS_register::newStandard(tmpInventTransWMS);
+
+        while select prStagingLines
+            where prStagingLines.PurchaseOrderID == _header.PurchaseOrderID
+            && prStagingLines.TransactionID == _header.TransactionID
+            join purchLine
+            where purchLine.PurchId == purchTable.PurchId
+            && purchLine.InventTransId == prStagingLines.LotID
+
+        if(purchLine.ItemId)
+        {
+            try
+            {
+            inventDim.clear();
+            inventDim.InventSiteId       = prStagingLines.Site;
+            inventDim.InventLocationId   = prStagingLines.Warehouse;
+            inventDim.wMSLocationId      = prStagingLines.Location;
+            inventDim                   = InventDim::findOrCreate(inventDim);
+
+                inventTrans = InventTrans::findTransId(purchLine.InventTransId, true);
+
+                inventTrans.inventDimId  = inventDim.inventDimId;
+
+                tmpInventTransWMS.clear();
+                tmpInventTransWMS.initFromInventTrans(inventTrans);
+                tmpInventTransWMS.ItemId    = inventTrans.ItemId;
+                tmpInventTransWMS.InventQty = prStagingLines.Qty;
+                tmpInventTransWMS.insert();
+
+                inventTransWMS_register.writeTmpInventTransWMS(tmpInventTransWMS,
+                                                       inventTrans,
+                                                       inventDim);
+
+                inventTransWMS_register.updateInvent(inventTrans);
+            }
+            catch(Exception::Error)
+            {
+                SysInfologEnumerator enumerator;
+                SysInfologMessageStruct msgStruct;
+                Exception exception;
+                str errorStr;
+                Counter i=  0;
+                ++i;
+
+                enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+                while (enumerator.moveNext())
+                {
+                    msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                    exception = enumerator.currentException();
+                    errorStr += msgStruct.message();
+                }
+                info(strFmt("Error is %1", errorStr));   
+            }
+            catch(Exception::CLRError)
+            {
+                str errorStr;
+                System.Exception netExcepn;
+                netExcepn = CLRInterop::getLastException();
+                errorStr = netExcepn.ToString();
+                info(strFmt("Error is %1", errorStr));
+            }
+
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>postProductReceipt</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Method to post product receipt after registering inventory. It will update the status of staging header record based on the success or failure of product receipt posting.
+    /// </summary>
+    /// <param name = "_header">_header</param>
+    /// <returns></returns>
+    private boolean postProductReceipt(Techno_SLProductReceiptStagingHeader _header)
+    {
+        Techno_SLProductReceiptStagingLines prStagingLines;
+        PurchTable          purchTable = PurchTable::find(_header.PurchaseOrderId, true);
+        PurchLine           purchLine;
+        PurchFormLetter     purchFormLetter = PurchFormLetter::construct(DocumentStatus::PackingSlip);
+        List                selectedList = new List(Types::Record);
+        real totalQty = 0;
+
+        
+        while select sum(Qty),LotID
+            from prStagingLines
+            group by LotID
+            where prStagingLines.TransactionId ==  _header.TransactionId
+        {
+            select firstonly purchLine
+                where purchLine.PurchId    == purchTable.PurchId
+                && purchLine.InventTransId == prStagingLines.LotID;
+           if (purchLine)
+           {
+               purchLine.PurchReceivedNow = prStagingLines.Qty;
+               purchLine.modifiedField(fieldNum(PurchLine, PurchReceivedNow));
+               selectedList.addEnd(purchLine); 
+           }
+        }
+        try
+        {
+            purchFormLetter.createFromLines(true);
+            purchFormLetter.parmLineList(selectedList.pack());
+            purchFormLetter.update(purchTable,
+                                    _header.ProductReceipt,
+                                    _header.ProductReceiptDate,
+                PurchUpdate::ReceiveNow);
+
+            FormletterOutputContract     formletterOutputContract = purchFormLetter.getOutputContract();
+            if(formletterOutputContract.parmNumberOfOrdersPosted() != 0)
+            {
+               _header.Status  = Techno_ProcessStatus::Processed;
+               _header.ErrorCode = Techno_ErrorCode::Success;
+               _header.Message = "@Technorucs:Techno123";
+               _header.update();
+               VendPackingSlipJour  packingslipJour = purchFormLetter.parmJournalRecord();
+               DocuRef     docuref;
+
+               select firstonly docuref
+                where docuRef.RefCompanyId  == 'dat' &&
+                      docuRef.RefTableId    ==  _header.TableId &&
+                      docuRef.RefRecId      == _header.RecId;
+                      docuref.RefCompanyId = packingslipJour.DataAreaId;
+                DocuRef::createFromDocuRef(docuref, packingslipJour.Recid,packingslipJour.TableId);
+            }
+            else             
+            {
+                _header.Status  = Techno_ProcessStatus::Failed;
+                _header.ErrorCode = Techno_ErrorCode::Failure;
+                _header.Message = "@Technorucs:Techno121";
+                _header.update();                
+            }
+        
+        }
+        catch (Exception::Error)
+        {
+            SysInfologEnumerator enumerator;
+            SysInfologMessageStruct msgStruct;
+            Exception exception;
+            str errorStr;
+            Counter i=  0;
+            ++i;
+
+            enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+            while (enumerator.moveNext())
+            {
+                msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                exception = enumerator.currentException();
+                errorStr += msgStruct.message();
+            }
+
+            ttsbegin;
+            _header.Status  = Techno_ProcessStatus::Failed;
+            _header.ErrorCode = Techno_ErrorCode::Failure;
+            _header.Message = errorStr;
+            _header.update();
+            ttscommit;
+        }
+        catch (Exception::CLRError) 
+        {
+            System.Exception netExcepn;
+            netExcepn = CLRInterop::getLastException();
+            ttsbegin;
+            _header.Status  = Techno_ProcessStatus::Failed;
+            _header.ErrorCode = Techno_ErrorCode::Failure;
+            _header.Message = netExcepn.ToString();
+            _header.update();
+            ttscommit;
+          
+        }
+        
+        catch
+        {
+            ttsbegin;
+            _header.Status  = Techno_ProcessStatus::Failed;
+            _header.ErrorCode = Techno_ErrorCode::Failure;
+            _header.Message = "@Technorucs:Techno121";
+            _header.update();
+            ttscommit;
+        }
+        finally
+        {
+            FormletterOutputContract    formletterOutputContract = purchFormLetter.getOutputContract();
+            if (formletterOutputContract.parmNumberOfOrdersPosted() == 0)
+            {
+                SysInfologEnumerator enumerator;
+                SysInfologMessageStruct msgStruct;
+                Exception exception;
+                str errorStr;
+                Counter i=  0;
+                ++i;
+              
+                enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+                while (enumerator.moveNext())
+                {
+                    msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                    exception = enumerator.currentException();
+                    errorStr += msgStruct.message();
+                }
+            
+                ttsbegin;
+                _header.Status  = Techno_ProcessStatus::Failed;
+                _header.ErrorCode = Techno_ErrorCode::Failure;
+                _header.Message = errorStr;
+                _header.update();
+                ttscommit;
+
+                this.sendPROutbound(_header);
+            }
+        }
+        return true;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

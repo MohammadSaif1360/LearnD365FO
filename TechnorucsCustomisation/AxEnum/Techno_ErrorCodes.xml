@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxEnum xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_ErrorCodes</Name>
+	<Label>@Technorucs:Techno239</Label>
+	<EnumValues>
+		<AxEnumValue>
+			<Name>None</Name>
+			<Label>0</Label>
+		</AxEnumValue>
+		<AxEnumValue>
+			<Name>Success</Name>
+			<Label>202</Label>
+			<Value>1</Value>
+		</AxEnumValue>
+		<AxEnumValue>
+			<Name>Failure</Name>
+			<Label>422</Label>
+			<Value>2</Value>
+		</AxEnumValue>
+	</EnumValues>
+</AxEnum>

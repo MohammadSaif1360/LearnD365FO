@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_PurchPackingSlipDP_C_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// PurchPackingSlipDP
+/// </summary>
+[ExtensionOf(classstr(PurchPackingSlipDP))]
+ final class Tech_PurchPackingSlipDP_C_Extension
+{
+    
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>initializeProductReceiptLine</Name>
+				<Source><![CDATA[
+    ///  <summary>
+    /// Initialise values to for <t>PurchPackingSlipTmp</t> table
+    /// </summary>
+    /// initializeProductReceiptLine
+    /// <param name="_purchPackingSlipHeaderTmp">_purchPackingSlipHeaderTmp used as parameter</param>
+    /// <param name="_receiptLineSelection">_receiptLineSelection used as parameter</param>
+    /// <returns>PurchPackingSlipTmp</returns>
+    protected PurchPackingSlipTmp initializeProductReceiptLine(
+        PurchPackingSlipHeaderTmp                   _purchPackingSlipHeaderTmp,
+        PurchPackingSlipDPReceiptLineQuerySelection _receiptLineSelection)
+    {
+        ///
+
+        PurchPackingSlipTmp purchPackingSlipTmp;
+        InventTable         inventTable;
+        PurchLine           purchLine;
+        VendTable           vendTable;
+        VendPackingSlipTrans VendPackingSlipTrans;
+
+        purchPackingSlipTmp = next initializeProductReceiptLine(_purchPackingSlipHeaderTmp, _receiptLineSelection);
+ 
+        //select firstonly purchLine where purchLine.ItemId == purchPackingSlipTmp.;
+ 
+        select firstonly VendPackingSlipTrans where VendPackingSlipTrans.RecId == purchPackingSlipTmp.VendPackingSlipTrans;
+ 
+        purchPackingSlipTmp.Tech_VendorExternalItemId          = purchPackingSlipTmp.ItemId;
+        purchPackingSlipTmp.Tech_VendorAccount                 = VendPackingSlipTrans.Tech_VendorAccount;
+        purchPackingSlipTmp.Tech_VendorName                    = VendPackingSlipTrans.Tech_VendorName;
+ 
+
+ 
+        return purchPackingSlipTmp;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,752 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxForm xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V6">
+	<Name>Techno_WorkflowApprovalUsersList</Name>
+	<SourceCode>
+		<Methods xmlns="">
+			<Method>
+				<Name>classDeclaration</Name>
+				<Source><![CDATA[
+/**
+<summary>
+Maintenance form for configuring workflow approval users
+based on financial dimension combinations.
+</summary>
+*/
+[Form]
+public class Techno_WorkflowApprovalUsersList extends FormRun
+{
+    /// <summary>
+    ///Initialize multi-select lookup for the approval controls
+    /// </summary>
+    SysLookupMultiSelectCtrl multiSelectCtrlApr1;
+    SysLookupMultiSelectCtrl multiSelectCtrlApr2;
+    SysLookupMultiSelectCtrl multiSelectCtrlApr3;
+    SysLookupMultiSelectCtrl multiSelectCtrlApr4;
+    SysLookupMultiSelectCtrl multiSelectCtrlApr5;
+
+}
+]]></Source>
+			</Method>
+			<Method>
+				<Name>init</Name>
+				<Source><![CDATA[
+    /*
+    <summary>
+         Initializes multi-select user lookup controls for all approver levels.
+    </summary>
+    */
+    public void init()
+    {
+        super();
+        multiSelectCtrlApr1 = this.initUserMultiSelect(formControlStr(Techno_WorkflowApprovalUsersList,Techno_WorkflowApprovalUsers_Approver1));
+        multiSelectCtrlApr2 = this.initUserMultiSelect(formControlStr(Techno_WorkflowApprovalUsersList,Techno_WorkflowApprovalUsers_Approver2));
+        multiSelectCtrlApr3 = this.initUserMultiSelect(formControlStr(Techno_WorkflowApprovalUsersList,Techno_WorkflowApprovalUsers_Approver3));
+        multiSelectCtrlApr4 = this.initUserMultiSelect(formControlStr(Techno_WorkflowApprovalUsersList,Techno_WorkflowApprovalUsers_Approver4));
+        multiSelectCtrlApr5 = this.initUserMultiSelect(formControlStr(Techno_WorkflowApprovalUsersList,Techno_WorkflowApprovalUsers_Approver5));
+
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>initUserMultiSelect</Name>
+				<Source><![CDATA[
+    /*
+    <summary>
+         Creates and returns a multi-select lookup control for selecting users.
+    </summary>
+    <param name="_formControlName">
+         Name of the string control bound to the approver field.
+    </param>
+    <returns>
+         Configured SysLookupMultiSelectCtrl instance.
+    </returns>
+    */
+    private SysLookupMultiSelectCtrl initUserMultiSelect(FormControlName _formControlName)
+    {
+        FormStringControl   ctrl = this.design().controlName(_formControlName);
+        container selectedFields = [tableNum(UserInfo), fieldNum(UserInfo, id),tableNum(UserInfo), fieldNum(UserInfo, name)];
+        return SysLookupMultiSelectCtrl::construct(
+            this,
+            ctrl,
+            queryStr(Techno_ApprovalListUserQuery),
+            false,
+            selectedFields
+        );
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>mergeExistAndNewValues</Name>
+				<Source><![CDATA[
+    /*
+    <summary>
+         Merges existing and newly selected user values
+         and removes duplicate entries.
+    </summary>
+    <param name="_existing">Previously stored values.</param>
+    <param name="_new">Newly selected values.</param>
+    <returns>Merged container without duplicates.</returns>
+    */
+    private container mergeExistAndNewValues(
+    container _existing,
+    container _new)
+    {
+        Set       valueSet = new Set(Types::String);
+        container result;
+        int       i;
+        str       val;
+        for (i = 1; i <= conLen(_existing); i++)
+        {
+            val = conPeek(_existing, i);
+            if (strLen(val) > 0)
+            {
+                valueSet.add(val);
+            }
+        }
+        for (i = 1; i <= conLen(_new); i++)
+        {
+            val = conPeek(_new, i);
+            if (strLen(val) > 0)
+            {
+                valueSet.add(val);
+            }
+        }
+        // Convert Set back to container
+        SetEnumerator se = valueSet.getEnumerator();
+        while (se.moveNext())
+        {
+            result += se.current();
+        }
+        return result;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+		<DataSources xmlns="">
+			<DataSource>
+				<Name>Techno_WorkflowApprovalUsers</Name>
+				<Methods>
+					<Method>
+						<Name>write</Name>
+						<Source><![CDATA[
+        /*
+        <summary>
+             Builds and saves Default Dimension based on
+             selected Area, Activity, CostCenter, and Segment values.
+        </summary>
+        */
+        public void write()
+        {
+            DimensionAttributeValueSetStorage dimStorage = new DimensionAttributeValueSetStorage();
+            DimensionAttribute       dimAttr;
+            DimensionAttributeValue  dimValue;
+           
+            // Area
+            dimAttr = DimensionAttribute::findByName('Area');
+            dimValue = DimensionAttributeValue::findByDimensionAttributeAndValue(
+            dimAttr,Techno_WorkflowApprovalUsers.Area);
+            if (dimValue.RecId)
+            {
+                dimStorage.addItem(dimValue);
+            }
+
+            // Activity
+            dimAttr = DimensionAttribute::findByName('Activity');
+            dimValue = DimensionAttributeValue::findByDimensionAttributeAndValue(
+            dimAttr, Techno_WorkflowApprovalUsers.Activity);
+            if (dimValue.RecId)
+            {
+                dimStorage.addItem(dimValue);
+            }
+
+            //CostCenter
+            dimAttr = DimensionAttribute::findByName('CostCenter');
+            dimValue = DimensionAttributeValue::findByDimensionAttributeAndValue(
+            dimAttr, Techno_WorkflowApprovalUsers.CostCenter);
+            if (dimValue.RecId)
+            {
+                dimStorage.addItem(dimValue);
+            }
+
+            //Segment
+            dimAttr = DimensionAttribute::findByName('Segment');
+            dimValue = DimensionAttributeValue::findByDimensionAttributeAndValue(
+            dimAttr, Techno_WorkflowApprovalUsers.Segment);
+            if (dimValue.RecId)
+            {
+                dimStorage.addItem(dimValue);
+            }
+
+            DimensionDefault defaultDim = dimStorage.save();
+            Techno_WorkflowApprovalUsers.DefaultDimension = defaultDim;
+            super();
+        }
+
+]]></Source>
+					</Method>
+					<Method>
+						<Name>active</Name>
+						<Source><![CDATA[
+        /*
+        <summary>
+             Clears multi-select controls when navigating records.
+        </summary>
+        */
+        public int active()
+        {
+            int ret = super();
+            multiSelectCtrlApr1.set(conNull());
+            multiSelectCtrlApr2.set(conNull());
+            multiSelectCtrlApr3.set(conNull());
+            multiSelectCtrlApr4.set(conNull());
+            multiSelectCtrlApr5.set(conNull());
+
+            return ret;
+        }
+
+]]></Source>
+					</Method>
+				</Methods>
+				<Fields>
+					<Field>
+						<DataField>Activity</DataField>
+						<Methods>
+							<Method>
+								<Name>lookup</Name>
+								<Source><![CDATA[
+            /*
+            <summary>
+            Provides lookup for Activity financial dimension values.
+            </summary>
+            <param name="_formControl">
+            The form control invoking the lookup.
+            </param>
+            <param name="_filterStr">
+            Optional filter string (not used).
+            </param>
+            */
+            public void lookup(FormControl _formControl, str _filterStr)
+            {
+                DimensionValueLookupHelper::lookupDimensionValues(DimensionAttribute::findByName("Activity"),_formControl, curExt());
+            }
+
+]]></Source>
+							</Method>
+						</Methods>
+					</Field>
+					<Field>
+						<DataField>Approver1</DataField>
+						<Methods>
+							<Method>
+								<Name>modified</Name>
+								<Source><![CDATA[
+            /*
+            <summary>
+                 Updates the approver field with selected users
+                 from the multi-select lookup.
+            </summary>
+            */
+            public void modified()
+            {
+                container selectedValues;
+                boolean   hasSelection = false;
+                container existingValues;
+                container mergedValues;
+                int       i;
+
+                super();
+
+                // Get values selected from multi-select lookup
+                selectedValues = multiSelectCtrlApr1.getSelectedFieldValues();
+                for (i = 1; i <= conLen(selectedValues); i++)
+                {
+                    if (strLen(conPeek(selectedValues, i)) > 0)
+                    {
+                        hasSelection = true;
+                        break;
+                    }
+                }
+                if (hasSelection)
+                {
+                    existingValues = str2con(Techno_WorkflowApprovalUsers.Approver1, ';');
+                    mergedValues = element.mergeExistAndNewValues(existingValues,selectedValues);
+                    Techno_WorkflowApprovalUsers.Approver1 = con2Str(mergedValues, ';');
+                    Techno_WorkflowApprovalUsers_ds.forceWrite(true);
+                }
+            }
+
+]]></Source>
+							</Method>
+						</Methods>
+					</Field>
+					<Field>
+						<DataField>Approver2</DataField>
+						<Methods>
+							<Method>
+								<Name>modified</Name>
+								<Source><![CDATA[
+            /*
+            <summary>
+                Updates the approver field with selected users
+                from the multi-select lookup.
+            </summary>
+            */
+            public void modified()
+            {
+                container selectedValues;
+                boolean   hasSelection = false;
+                container existingValues;
+                container mergedValues;
+                int       i;
+
+                super();
+
+                // Get values selected from multi-select lookup
+                selectedValues = multiSelectCtrlApr2.getSelectedFieldValues();
+                for (i = 1; i <= conLen(selectedValues); i++)
+                {
+                    if (strLen(conPeek(selectedValues, i)) > 0)
+                    {
+                        hasSelection = true;
+                        break;
+                    }
+                }
+                if (hasSelection)
+                {
+                    existingValues = str2con(Techno_WorkflowApprovalUsers.Approver2, ';');
+                    mergedValues = element.mergeExistAndNewValues(existingValues,selectedValues);
+                    Techno_WorkflowApprovalUsers.Approver2 = con2Str(mergedValues, ';');
+                    Techno_WorkflowApprovalUsers_ds.forceWrite(true);
+                }
+            }
+
+]]></Source>
+							</Method>
+						</Methods>
+					</Field>
+					<Field>
+						<DataField>Approver3</DataField>
+						<Methods>
+							<Method>
+								<Name>modified</Name>
+								<Source><![CDATA[
+            /*
+            <summary>
+                Updates the approver field with selected users
+                from the multi-select lookup.
+            </summary>
+            */
+            public void modified()
+            {
+                container selectedValues;
+                boolean   hasSelection = false;
+                container existingValues;
+                container mergedValues;
+                int       i;
+
+                super();
+
+                // Get values selected from multi-select lookup
+                selectedValues = multiSelectCtrlApr3.getSelectedFieldValues();
+                for (i = 1; i <= conLen(selectedValues); i++)
+                {
+                    if (strLen(conPeek(selectedValues, i)) > 0)
+                    {
+                        hasSelection = true;
+                        break;
+                    }
+                }
+                if (hasSelection)
+                {
+                    existingValues = str2con(Techno_WorkflowApprovalUsers.Approver3, ';');
+                    mergedValues = element.mergeExistAndNewValues(existingValues,selectedValues);
+                    Techno_WorkflowApprovalUsers.Approver3 = con2Str(mergedValues, ';');
+                    Techno_WorkflowApprovalUsers_ds.forceWrite(true);
+                }
+            }
+
+]]></Source>
+							</Method>
+						</Methods>
+					</Field>
+					<Field>
+						<DataField>Approver4</DataField>
+						<Methods>
+							<Method>
+								<Name>modified</Name>
+								<Source><![CDATA[
+            /*
+            <summary>
+                Updates the approver field with selected users
+                from the multi-select lookup.
+            </summary>
+            */
+            public void modified()
+            {
+                container selectedValues;
+                boolean   hasSelection = false;
+                container existingValues;
+                container mergedValues;
+                int       i;
+
+                super();
+
+                // Get values selected from multi-select lookup
+                selectedValues = multiSelectCtrlApr4.getSelectedFieldValues();
+                for (i = 1; i <= conLen(selectedValues); i++)
+                {
+                    if (strLen(conPeek(selectedValues, i)) > 0)
+                    {
+                        hasSelection = true;
+                        break;
+                    }
+                }
+                if (hasSelection)
+                {
+                    existingValues = str2con(Techno_WorkflowApprovalUsers.Approver4, ';');
+                    mergedValues = element.mergeExistAndNewValues(existingValues,selectedValues);
+                    Techno_WorkflowApprovalUsers.Approver4 = con2Str(mergedValues, ';');
+                    Techno_WorkflowApprovalUsers_ds.forceWrite(true);
+                }
+            }
+
+]]></Source>
+							</Method>
+						</Methods>
+					</Field>
+					<Field>
+						<DataField>Approver5</DataField>
+						<Methods>
+							<Method>
+								<Name>modified</Name>
+								<Source><![CDATA[
+            /*
+            <summary>
+                Updates the approver field with selected users
+                from the multi-select lookup.
+            </summary>
+            */
+            public void modified()
+            {
+                container selectedValues;
+                boolean   hasSelection = false;
+                container existingValues;
+                container mergedValues;
+                int       i;
+
+                super();
+
+                // Get values selected from multi-select lookup
+                selectedValues = multiSelectCtrlApr5.getSelectedFieldValues();
+                for (i = 1; i <= conLen(selectedValues); i++)
+                {
+                    if (strLen(conPeek(selectedValues, i)) > 0)
+                    {
+                        hasSelection = true;
+                        break;
+                    }
+                }
+                if (hasSelection)
+                {
+                    existingValues = str2con(Techno_WorkflowApprovalUsers.Approver5, ';');
+                    mergedValues = element.mergeExistAndNewValues(existingValues,selectedValues);
+                    Techno_WorkflowApprovalUsers.Approver5 = con2Str(mergedValues, ';');
+                    Techno_WorkflowApprovalUsers_ds.forceWrite(true);
+                }
+            }
+
+]]></Source>
+							</Method>
+						</Methods>
+					</Field>
+					<Field>
+						<DataField>Area</DataField>
+						<Methods>
+							<Method>
+								<Name>lookup</Name>
+								<Source><![CDATA[
+            /**
+            <summary>
+                Provides lookup for Area financial dimension values.
+            </summary>
+            <param name="_formControl">
+                 The form control invoking the lookup.
+            </param>
+            <param name="_filterStr">
+                 Optional filter string (not used).
+            </param>
+            */
+            public void lookup(FormControl _formControl, str _filterStr)
+            {
+                DimensionValueLookupHelper::lookupDimensionValues(DimensionAttribute::findByName("Area"),_formControl, curExt());
+            }
+
+]]></Source>
+							</Method>
+						</Methods>
+					</Field>
+					<Field>
+						<DataField>CostCenter</DataField>
+						<Methods>
+							<Method>
+								<Name>lookup</Name>
+								<Source><![CDATA[
+            /*
+            <summary>
+            Provides lookup for CostCenter financial dimension values.
+            </summary>
+            <param name="_formControl">
+                 The form control invoking the lookup.
+            </param>
+            <param name="_filterStr">
+                 Optional filter string (not used).
+            </param>
+            */
+            public void lookup(FormControl _formControl, str _filterStr)
+            {
+                DimensionValueLookupHelper::lookupDimensionValues(DimensionAttribute::findByName("CostCenter"),_formControl, curExt());
+            }
+
+]]></Source>
+							</Method>
+						</Methods>
+					</Field>
+					<Field>
+						<DataField>Segment</DataField>
+						<Methods>
+							<Method>
+								<Name>lookup</Name>
+								<Source><![CDATA[
+            /*
+            <summary>
+            Provides lookup for Segment financial dimension values.
+            </summary>
+            <param name="_formControl">
+                 The form control invoking the lookup.
+            </param>
+            <param name="_filterStr">
+                 Optional filter string (not used).
+            </param>
+            */
+            public void lookup(FormControl _formControl, str _filterStr)
+            {
+                DimensionValueLookupHelper::lookupDimensionValues(DimensionAttribute::findByName("Segment"),_formControl, curExt());
+            }
+
+]]></Source>
+							</Method>
+						</Methods>
+					</Field>
+				</Fields>
+			</DataSource>
+		</DataSources>
+		<DataControls xmlns="" />
+		<Members xmlns="" />
+	</SourceCode>
+	<DataSources>
+		<AxFormDataSource xmlns="">
+			<Name>Techno_WorkflowApprovalUsers</Name>
+			<Table>Techno_WorkflowApprovalUsers</Table>
+			<Fields>
+				<AxFormDataSourceField>
+					<DataField>Activity</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>Approver1</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>Approver2</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>Approver3</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>Approver4</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>Approver5</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>Area</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>CostCenter</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>DataAreaId</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>DefaultDimension</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>Partition</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>RecId</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>Segment</DataField>
+				</AxFormDataSourceField>
+				<AxFormDataSourceField>
+					<DataField>TableId</DataField>
+				</AxFormDataSourceField>
+			</Fields>
+			<ReferencedDataSources />
+			<DataSourceLinks />
+			<DerivedDataSources />
+		</AxFormDataSource>
+	</DataSources>
+	<Design>
+		<Caption xmlns="">@Technorucs:Techno_282</Caption>
+		<Pattern xmlns="">SimpleList</Pattern>
+		<PatternVersion xmlns="">1.1</PatternVersion>
+		<Style xmlns="">SimpleList</Style>
+		<Controls xmlns="">
+			<AxFormControl xmlns=""
+				i:type="AxFormActionPaneControl">
+				<Name>ActionPaneControl</Name>
+				<Type>ActionPane</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<Controls />
+			</AxFormControl>
+			<AxFormControl xmlns=""
+				i:type="AxFormGroupControl">
+				<Name>FormGroupControl</Name>
+				<Pattern>CustomAndQuickFilters</Pattern>
+				<PatternVersion>1.1</PatternVersion>
+				<Type>Group</Type>
+				<WidthMode>SizeToAvailable</WidthMode>
+				<FormControlExtension
+					i:nil="true" />
+				<Controls>
+					<AxFormControl>
+						<Name>QuickFilterControl</Name>
+						<FormControlExtension>
+							<Name>QuickFilterControl</Name>
+							<ExtensionComponents />
+							<ExtensionProperties>
+								<AxFormControlExtensionProperty>
+									<Name>targetControlName</Name>
+									<Type>String</Type>
+								</AxFormControlExtensionProperty>
+								<AxFormControlExtensionProperty>
+									<Name>placeholderText</Name>
+									<Type>String</Type>
+								</AxFormControlExtensionProperty>
+								<AxFormControlExtensionProperty>
+									<Name>defaultColumnName</Name>
+									<Type>String</Type>
+								</AxFormControlExtensionProperty>
+							</ExtensionProperties>
+						</FormControlExtension>
+					</AxFormControl>
+				</Controls>
+				<ArrangeMethod>HorizontalLeft</ArrangeMethod>
+				<FrameType>None</FrameType>
+				<Style>CustomFilter</Style>
+				<ViewEditMode>Edit</ViewEditMode>
+			</AxFormControl>
+			<AxFormControl xmlns=""
+				i:type="AxFormGridControl">
+				<Name>FormGridControl</Name>
+				<Type>Grid</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<Controls>
+					<AxFormControl xmlns=""
+						i:type="AxFormStringControl">
+						<Name>Techno_WorkflowApprovalUsers_Activity</Name>
+						<Type>String</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<DataField>Activity</DataField>
+						<DataSource>Techno_WorkflowApprovalUsers</DataSource>
+						<Text>Activity</Text>
+					</AxFormControl>
+					<AxFormControl xmlns=""
+						i:type="AxFormStringControl">
+						<Name>Techno_WorkflowApprovalUsers_Area</Name>
+						<Type>String</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<DataField>Area</DataField>
+						<DataSource>Techno_WorkflowApprovalUsers</DataSource>
+						<Text>Area</Text>
+					</AxFormControl>
+					<AxFormControl xmlns=""
+						i:type="AxFormStringControl">
+						<Name>Techno_WorkflowApprovalUsers_CostCenter</Name>
+						<Type>String</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<DataField>CostCenter</DataField>
+						<DataSource>Techno_WorkflowApprovalUsers</DataSource>
+						<Text>CostCenter</Text>
+					</AxFormControl>
+					<AxFormControl xmlns=""
+						i:type="AxFormStringControl">
+						<Name>Techno_WorkflowApprovalUsers_Segment</Name>
+						<Type>String</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<DataField>Segment</DataField>
+						<DataSource>Techno_WorkflowApprovalUsers</DataSource>
+						<Text>Segment</Text>
+					</AxFormControl>
+					<AxFormControl xmlns=""
+						i:type="AxFormStringControl">
+						<Name>Techno_WorkflowApprovalUsers_Approver1</Name>
+						<Type>String</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<DataField>Approver1</DataField>
+						<DataSource>Techno_WorkflowApprovalUsers</DataSource>
+					</AxFormControl>
+					<AxFormControl xmlns=""
+						i:type="AxFormStringControl">
+						<Name>Techno_WorkflowApprovalUsers_Approver2</Name>
+						<Type>String</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<DataField>Approver2</DataField>
+						<DataSource>Techno_WorkflowApprovalUsers</DataSource>
+					</AxFormControl>
+					<AxFormControl xmlns=""
+						i:type="AxFormStringControl">
+						<Name>Techno_WorkflowApprovalUsers_Approver3</Name>
+						<Type>String</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<DataField>Approver3</DataField>
+						<DataSource>Techno_WorkflowApprovalUsers</DataSource>
+					</AxFormControl>
+					<AxFormControl xmlns=""
+						i:type="AxFormStringControl">
+						<Name>Techno_WorkflowApprovalUsers_Approver4</Name>
+						<Type>String</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<DataField>Approver4</DataField>
+						<DataSource>Techno_WorkflowApprovalUsers</DataSource>
+					</AxFormControl>
+					<AxFormControl xmlns=""
+						i:type="AxFormStringControl">
+						<Name>Techno_WorkflowApprovalUsers_Approver5</Name>
+						<Type>String</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<DataField>Approver5</DataField>
+						<DataSource>Techno_WorkflowApprovalUsers</DataSource>
+					</AxFormControl>
+				</Controls>
+				<DataSource>Techno_WorkflowApprovalUsers</DataSource>
+				<Style>Tabular</Style>
+			</AxFormControl>
+		</Controls>
+	</Design>
+	<Parts />
+</AxForm>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxLabelFile xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Technorucs_en-US</Name>
+	<LabelContentFileName>Technorucs.en-US.label.txt</LabelContentFileName>
+	<LabelFileId>Technorucs</LabelFileId>
+	<RelativeUriInModelStore>TechnorucsCustomisation\TechnorucsCustomisation\AxLabelFile\LabelResources\en-US\Technorucs.en-US.label.txt</RelativeUriInModelStore>
+</AxLabelFile>

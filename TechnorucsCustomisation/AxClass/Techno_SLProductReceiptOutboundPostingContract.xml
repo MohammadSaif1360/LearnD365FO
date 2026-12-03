@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLProductReceiptOutboundPostingContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract for outbound product receipt processing.
+/// </summary>
+/// <remarks>
+/// This contract is used for exporting or sending product receipt information
+/// to external systems via AIF.
+/// </remarks>
+[DataContract]
+public class Techno_SLProductReceiptOutboundPostingContract
+{
+    ProductReceiptId  packingSlip;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntityId</Name>
+				<Source><![CDATA[
+    [DataMemberAttribute("PackingSlip")]
+    public ProductReceiptId parmLegalEntityId(ProductReceiptId _packingSlip = packingSlip)
+    {
+        packingSlip = _packingSlip;
+        return packingSlip;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

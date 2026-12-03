@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderSubmissionResponseContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+ ///<summary>
+ ///Data contract class used to send Work Order submission response
+ ///to Scatterlink.
+ ///</summary>
+[DataContract]
+class Techno_WorkOrderSubmissionResponseContract
+{
+    DataAreaId           legalEntity;
+    guid                 transactionId;
+    str                  message;
+    Techno_ErrorCodes    errorCode;
+    boolean             isSuccess;
+   
+
+    /// <summary>
+    /// Gets or sets the legal entity associated with the response.
+    /// </summary>
+    /// <param name="_legalEntity">The company identifier.</param>
+    /// <returns>The legal entity value.</returns>
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntity</Name>
+				<Source><![CDATA[
+    [DataMemberAttribute("LegalEntity")]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the unique transaction identifier.
+    /// </summary>
+    /// <param name="_transactionId">The transaction GUID.</param>
+    /// <returns>The transaction identifier.</returns>
+
+    [DataMemberAttribute("TransactionId")]
+    public guid parmTransactionId(guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmErrorCode</Name>
+				<Source><![CDATA[
+    ///<summary>
+    /// Gets or sets the error code representing the processing status.
+    /// </summary>
+    /// <param name="_errorCode">
+    /// The status enum indicating success or failure.
+    /// </param>
+    /// <returns>The error code value.</returns>
+    [DataMemberAttribute("ErrorCode")]
+    public Techno_ErrorCodes parmErrorCode(Techno_ErrorCodes _errorCode = errorCode)
+    {
+        errorCode = _errorCode;
+        return errorCode;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmIsSuccess</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets whether the operation was successful.
+    /// </summary>
+    /// <param name = "_isSuccess">The message text representing the result or status of the product receipt.</param>
+    /// <returns>Returns the message text associated with the current record.</returns>
+    [DataMember('IsSuccess')]
+    public boolean parmIsSuccess(boolean _isSuccess = isSuccess)
+    {
+        isSuccess = _isSuccess;
+        return isSuccess;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmMessage</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the response message (Success or Failure).
+    /// </summary>
+    /// <param name = "_message">The message text representing the result or status of the product receipt.</param>
+    /// <returns>Returns the message text associated with the current record.</returns>
+    [DataMember('Message')]
+    public str parmMessage(str _message = message)
+    {
+        message = _message;
+        return message;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PR_WorkflowProviderParticipants</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/**
+<summary>
+
+    This class implements <c>WorkflowParticipantProvider</c> and dynamically resolves
+    workflow approvers based on financial dimension combinations configured in
+    Techno_WorkflowApprovalUsers table.
+
+    The provider supports up to five approval levels (Approver1–Approver5).
+    Each level is mapped to a workflow participant token and resolved at runtime
+    based on the Default Dimension of the Purchase Requisition Line.
+</summary>
+*/
+internal final class Techno_PR_WorkflowProviderParticipants implements WorkflowParticipantProvider
+{
+    const str owner1  =  "Approver1 combination participants";
+    const str owner2  =  "Approver2 combination participants";
+    const str owner3  =  "Approver3 combination participants";
+    const str owner4  =  "Approver4 combination participants";
+    const str owner5  =  "Approver5 combination participants";
+    CompanyInfo      companyId;
+        
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>getParticipantTokens</Name>
+				<Source><![CDATA[
+    /*
+    <summary>
+        Returns the list of workflow participant tokens supported by this provider.
+        These tokens will be available for selection in the workflow configuration
+        and represent different approval levels based on financial dimension combinations.
+    </summary>
+    <returns>
+        A <c>WorkflowParticipantTokenList</c> containing all supported participant tokens.
+    </returns>
+    */
+    public WorkflowParticipantTokenList getParticipantTokens()
+    {
+        WorkflowParticipantTokenList tokenList = WorkflowParticipantTokenList::construct();
+      
+        tokenList.add(owner1,'Approver1');
+        tokenList.add(owner2,'Approver2');
+        tokenList.add(owner3,'Approver3');
+        tokenList.add(owner4,'Approver4');
+        tokenList.add(owner5,'Approver5');
+       
+        return tokenList;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>resolve</Name>
+				<Source><![CDATA[
+     /**
+    <summary>
+         Resolves workflow approvers based on the participant token
+         and the Purchase Requisition line's financial dimension.
+    </summary>
+    <param name="_context">
+        Workflow context containing the source record.
+    </param>
+    <param name="_participantTokenName">
+        Participant token configured in the workflow.
+    </param>
+    <returns>
+         List of resolved workflow users.
+    </returns>
+    */
+    public WorkflowUserList resolve(WorkflowContext _context,
+                                    WorkflowParticipantToken _participantTokenName)
+    {
+        WorkflowUserList                userList = WorkflowUserList::construct();
+        Techno_WorkflowApprovalUsers    techno_WorkflowApprovalUsers;
+        PurchReqLine                    purchReqLine = PurchReqLine::find(_context.parmRecId());
+        container                       usersCon;
+        str                             sourceUsersList;
+
+       
+        if(!_participantTokenName)
+        {
+            throw error("@SYS105453");
+        }     
+
+        companyId = CompanyInfo::findRecId(purchReqLine.BuyingLegalEntity);
+
+        if(_participantTokenName == 'Approver1 combination participants')
+        {
+            changecompany(companyId.DataArea)
+            {
+                select firstonly techno_WorkflowApprovalUsers
+                    where techno_WorkflowApprovalUsers.DefaultDimension == purchReqLine.DefaultDimension;
+                if(techno_WorkflowApprovalUsers.RecId)
+                {
+                    usersCon = str2con(techno_WorkflowApprovalUsers.Approver1,';');
+                }
+
+                for(int i=1;i <= conLen(usersCon);i++)
+                {
+                    sourceUsersList = conPeek(usersCon,i);
+                    userList.add(sourceUsersList);
+                }
+            }
+        }
+
+        if(_participantTokenName == 'Approver2 combination participants')
+        {
+            changecompany(companyId.DataArea)
+            {
+                select techno_WorkflowApprovalUsers
+                    where techno_WorkflowApprovalUsers.DefaultDimension == purchReqLine.DefaultDimension;
+                if(techno_WorkflowApprovalUsers.RecId)
+                {
+                    usersCon = str2con(techno_WorkflowApprovalUsers.Approver2,';');
+                }
+
+                for(int i=1;i <= conLen(usersCon);i++)
+                {
+                    sourceUsersList = conPeek(usersCon,i);
+                    userList.add(sourceUsersList);
+                }
+            }
+        }
+
+        if(_participantTokenName == 'Approver3 combination participants')
+        {
+            changecompany(companyId.DataArea)
+            {
+                select techno_WorkflowApprovalUsers
+                    where techno_WorkflowApprovalUsers.DefaultDimension == purchReqLine.DefaultDimension;
+                if(techno_WorkflowApprovalUsers.RecId)
+                {
+                    usersCon = str2con(techno_WorkflowApprovalUsers.Approver3,';');
+                }
+
+                for(int i=1;i <= conLen(usersCon);i++)
+                {
+                    sourceUsersList = conPeek(usersCon,i);
+                    userList.add(sourceUsersList);
+                }
+            }
+        }
+
+        if(_participantTokenName == 'Approver4 combination participants')
+        {
+            changecompany(companyId.DataArea)
+            {
+                select firstonly techno_WorkflowApprovalUsers
+                    where techno_WorkflowApprovalUsers.DefaultDimension == purchReqLine.DefaultDimension;
+                if(techno_WorkflowApprovalUsers.RecId)
+                {
+                    usersCon = str2con(techno_WorkflowApprovalUsers.Approver4,';');
+                }
+
+                for(int i=1;i <= conLen(usersCon);i++)
+                {
+                    sourceUsersList = conPeek(usersCon,i);
+                    userList.add(sourceUsersList);
+                }
+            }
+        }
+
+        if(_participantTokenName == 'Approver5 combination participants')
+        {
+            changecompany(companyId.DataArea)
+            {
+                select firstonly techno_WorkflowApprovalUsers
+                    where techno_WorkflowApprovalUsers.DefaultDimension == purchReqLine.DefaultDimension;
+                if(techno_WorkflowApprovalUsers.RecId)
+                {
+                    usersCon = str2con(techno_WorkflowApprovalUsers.Approver5,';');
+                }
+
+                for(int i=1;i <= conLen(usersCon);i++)
+                {
+                    sourceUsersList = conPeek(usersCon,i);
+                    userList.add(sourceUsersList);
+                }
+            }
+        }
+        return userList;
+
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

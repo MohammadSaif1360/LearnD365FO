@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxService xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLTransferJournalService</Name>
+	<Class>Techno_SLTransferJournalService</Class>
+	<Description>Techno_SLTransferJournalService</Description>
+	<ExternalName>Techno_SLTransferJournalService</ExternalName>
+	<ServiceOperations>
+		<AxServiceOperation>
+			<Name>createTransferJournal</Name>
+			<Method>createTransferJournal</Method>
+			<SubscriberAccessLevel>
+				<Read>Allow</Read>
+			</SubscriberAccessLevel>
+		</AxServiceOperation>
+	</ServiceOperations>
+</AxService>

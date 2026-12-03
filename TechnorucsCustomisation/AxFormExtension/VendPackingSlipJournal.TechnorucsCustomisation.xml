@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxFormExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V6">
+	<Name>VendPackingSlipJournal.TechnorucsCustomisation</Name>
+	<ControlModifications />
+	<Controls>
+		<AxFormExtensionControl xmlns="">
+			<Name>Copycf5zhhus1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>VendPackingSlipTrans_Tech_VendorAccount</Name>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>Tech_VendorAccount</DataField>
+				<DataSource>VendPackingSlipTrans</DataSource>
+			</FormControl>
+			<Parent>LinesGrid</Parent>
+			<PositionType>AfterItem</PositionType>
+			<PreviousSibling>VendPackingSlipTrans_Name</PreviousSibling>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>Copyu2iurx0x1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>VendPackingSlipTrans_Tech_VendorName</Name>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>Tech_VendorName</DataField>
+				<DataSource>VendPackingSlipTrans</DataSource>
+			</FormControl>
+			<Parent>LinesGrid</Parent>
+			<PositionType>AfterItem</PositionType>
+			<PreviousSibling>VendPackingSlipTrans_Name</PreviousSibling>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>Copyxnrvo4it1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>VendPackingSlipTrans_Tech_VendorExternalItemId</Name>
+				<HelpText>Vendor external item Id</HelpText>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataField>Tech_VendorExternalItemId</DataField>
+				<DataSource>VendPackingSlipTrans</DataSource>
+			</FormControl>
+			<Parent>LinesGrid</Parent>
+			<PositionType>AfterItem</PositionType>
+			<PreviousSibling>VendPackingSlipTrans_Name</PreviousSibling>
+		</AxFormExtensionControl>
+	</Controls>
+	<DataSourceModifications />
+	<DataSourceReferences />
+	<DataSources />
+	<Parts />
+	<PropertyModifications />
+</AxFormExtension>

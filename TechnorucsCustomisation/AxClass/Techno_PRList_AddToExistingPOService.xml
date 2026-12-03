@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PRList_AddToExistingPOService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+class Techno_PRList_AddToExistingPOService
+{
+
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>addSelectedPRsToExistingPO</Name>
+				<Source><![CDATA[
+    public static void addSelectedPRsToExistingPO(List _prLineList)
+    {
+        PurchReqLine prLine;
+        VendAccount  vendor;
+        boolean      vendorInitialized = false;
+
+        if (!_prLineList || _prLineList.elements() == 0)
+        {
+            error("No PR lines selected.");
+            return;
+        }
+
+        // ---------------------------------------
+        // Vendor validation
+        // ---------------------------------------
+        ListEnumerator le = _prLineList.getEnumerator();
+        while (le.moveNext())
+        {
+            prLine = le.current() as PurchReqLine;
+
+            // Vendor must exist
+            if (!prLine.VendAccount)
+            {
+                error("Selected Purchase Requisition line does not contain a Vendor account.");
+                return;
+            }
+
+            // Check all vendors are same
+            if (!vendorInitialized)
+            {
+                vendor = prLine.VendAccount;
+                vendorInitialized = true;
+            }
+            else if (vendor != prLine.VendAccount)
+            {
+                error("Selected PR lines have different Vendor accounts. You cannot add different vendors to an existing PO at a time.");
+                return;
+            }
+        }
+
+        // ---------------------------------------
+        // PO Selection popup
+        // ---------------------------------------
+        Args args = new Args();
+        //args.name(formStr(AddToExistingPOForm));
+        args.name(formStr(AddToExistingPOForm));
+        args.parm(vendor);
+
+        FormRun popup = new FormRun(args);
+        popup.init();
+        popup.run();
+        popup.wait();
+
+
+
+        if (!popup.args() || !popup.args().parm())
+        {
+            throw error("@Technorucs:Techno182");
+        }
+
+        RecId poRecId = str2int64(popup.args().parm());
+        PurchTable poHeader = PurchTable::findRecId(poRecId, true);
+
+        if (!poHeader)
+        {
+            //throw error("@Technorucs:Techno183");
+        }
+
+        // ---------------------------------------
+        // Add PR lines to PO
+        // ---------------------------------------
+        //try
+        //{
+        if(poHeader)
+        {
+
+            le.reset();
+            while (le.moveNext())
+            {
+                prLine = le.current() as PurchReqLine;
+
+                ttsbegin;
+                Techno_AddPRToPOService::addPRLineToPO(prLine, poHeader);
+                ttscommit;
+            }
+
+          info(strFmt("@Technorucs:Techno185", poHeader.PurchId));
+        }
+        //}
+        //catch
+        //{
+        //    ttsabort;
+        //    throw error("@Technorucs:Techno184");
+        //}
+
+        // ---------------------------------------
+        // OPEN THE PO AFTER ADDING PR LINES
+        // ---------------------------------------
+    //    Args poArgs = new Args();
+    //    poArgs.name(menuItemDisplayStr(PurchTableListPage));
+    //    poArgs.record(poHeader);
+    //    poArgs.parm(poHeader.PurchId);   // <-- IMPORTANT
+
+    //    MenuFunction menuFunction =
+    //new MenuFunction(
+    //    menuItemDisplayStr(PurchTableListPage),
+    //    MenuItemType::Display);
+
+    //    menuFunction.run(poArgs);
+
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>openPurchOrder</Name>
+				<Source><![CDATA[
+    public static void openPurchOrder(PurchTable _purchTable)
+    {
+        if (!_purchTable)
+        {
+            return;
+        }
+        Args args = new Args();
+        args.record(_purchTable);   // Pass the PO record
+
+        new MenuFunction(
+        menuItemDisplayStr(PurchTable),   // IMPORTANT: PurchTable (not ListPage)
+        MenuItemType::Display
+    ).run(args);
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

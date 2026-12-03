@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderCloseContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+[DataContract]
+class Techno_WorkOrderCloseContract
+{
+    EntAssetWorkOrderID workOrderNumber;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmWorkOrderNumber</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the created work order number.
+    /// </summary>
+    /// <param name="_workOrderNumber">The work order identifier.</param>
+    /// <returns>The work order number.</returns>
+    [DataMemberAttribute("WorkOrderNumber")]
+    public EntAssetWorkOrderID parmWorkOrderNumber(EntAssetWorkOrderID _workOrderNumber = workOrderNumber)
+    {
+        workOrderNumber = _workOrderNumber;
+        return workOrderNumber;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

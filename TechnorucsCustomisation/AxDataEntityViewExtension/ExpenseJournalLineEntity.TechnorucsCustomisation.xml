@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxDataEntityViewExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>ExpenseJournalLineEntity.TechnorucsCustomisation</Name>
+	<DataSources>
+		<AxQueryExtensionEmbeddedDataSource>
+			<Parent>LedgerJournalTrans</Parent>
+			<DataSource>
+				<Name>LedgerJournalTrans_Asset</Name>
+				<DynamicFields>Yes</DynamicFields>
+				<Table>LedgerJournalTrans_Asset</Table>
+				<DataSources>
+					<AxQuerySimpleEmbeddedDataSource>
+						<Name>AssetDocumentEntryTableView_JP</Name>
+						<DynamicFields>Yes</DynamicFields>
+						<IsReadOnly>Yes</IsReadOnly>
+						<Table>AssetDocumentEntryTableView_JP</Table>
+						<DataSources />
+						<DerivedDataSources />
+						<Fields />
+						<Ranges />
+						<JoinMode>OuterJoin</JoinMode>
+						<Relations>
+							<AxQuerySimpleDataSourceRelation>
+								<Name>QueryDataSourceRelation1</Name>
+								<Field>AssetDocumentEntry_JP</Field>
+								<JoinDataSource>LedgerJournalTrans_Asset</JoinDataSource>
+								<JoinRelationName>AssetDocumentEntryTableView_JP</JoinRelationName>
+								<RelatedField>Recid</RelatedField>
+							</AxQuerySimpleDataSourceRelation>
+						</Relations>
+					</AxQuerySimpleEmbeddedDataSource>
+				</DataSources>
+				<DerivedDataSources />
+				<Fields />
+				<Ranges />
+				<JoinMode>OuterJoin</JoinMode>
+				<Relations>
+					<AxQuerySimpleDataSourceRelation>
+						<Name>QueryDataSourceRelation1</Name>
+						<Field>RecId</Field>
+						<JoinDataSource>LedgerJournalTrans</JoinDataSource>
+						<RelatedField>RefRecId</RelatedField>
+					</AxQuerySimpleDataSourceRelation>
+				</Relations>
+			</DataSource>
+		</AxQueryExtensionEmbeddedDataSource>
+		<AxQueryExtensionEmbeddedDataSource>
+			<Parent>LedgerJournalTrans</Parent>
+			<DataSource>
+				<Name>FinTag</Name>
+				<DynamicFields>Yes</DynamicFields>
+				<IsReadOnly>Yes</IsReadOnly>
+				<Table>FinTag</Table>
+				<DataSources />
+				<DerivedDataSources />
+				<Fields />
+				<Ranges />
+				<JoinMode>OuterJoin</JoinMode>
+				<Relations>
+					<AxQuerySimpleDataSourceRelation>
+						<Name>QueryDataSourceRelation1</Name>
+						<Field>FinTag</Field>
+						<JoinDataSource>LedgerJournalTrans</JoinDataSource>
+						<RelatedField>RecId</RelatedField>
+					</AxQuerySimpleDataSourceRelation>
+				</Relations>
+			</DataSource>
+		</AxQueryExtensionEmbeddedDataSource>
+		<AxQueryExtensionEmbeddedDataSource>
+			<Parent>LedgerJournalTrans</Parent>
+			<DataSource>
+				<Name>OffSetFinTag</Name>
+				<DynamicFields>Yes</DynamicFields>
+				<IsReadOnly>Yes</IsReadOnly>
+				<Table>fintag</Table>
+				<DataSources />
+				<DerivedDataSources />
+				<Fields />
+				<Ranges />
+				<JoinMode>OuterJoin</JoinMode>
+				<Relations>
+					<AxQuerySimpleDataSourceRelation>
+						<Name>QueryDataSourceRelation1</Name>
+						<Field>OffsetFinTag</Field>
+						<JoinDataSource>LedgerJournalTrans</JoinDataSource>
+						<RelatedField>RecId</RelatedField>
+					</AxQuerySimpleDataSourceRelation>
+				</Relations>
+			</DataSource>
+		</AxQueryExtensionEmbeddedDataSource>
+	</DataSources>
+	<FieldGroupExtensions />
+	<FieldGroups />
+	<FieldModifications />
+	<Fields>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>TransType</Name>
+			<HelpText>Transaction type</HelpText>
+			<DataField>TransType</DataField>
+			<DataSource>LedgerJournalTrans_Asset</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>ValueModel</Name>
+			<DataField>BookId</DataField>
+			<DataSource>LedgerJournalTrans_Asset</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>FixedAssetNumber</Name>
+			<DataField>AssetId</DataField>
+			<DataSource>LedgerJournalTrans_Asset</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>ConsumptionUnits</Name>
+			<DataField>ConsumptionQuantity</DataField>
+			<DataSource>LedgerJournalTrans_Asset</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>AssetDocumentEntry</Name>
+			<DataField>AssetDocumentEntry_JP</DataField>
+			<DataSource>LedgerJournalTrans_Asset</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>DocumentType</Name>
+			<DataField>DocumentType_JP</DataField>
+			<DataSource>LedgerJournalTrans_Asset</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>DocumentId</Name>
+			<DataField>DocumentId</DataField>
+			<DataSource>AssetDocumentEntryTableView_JP</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>CreditAmountReportingCurrency</Name>
+			<DataField>AmountCreditReportingCurrency</DataField>
+			<DataSource>LedgerJournalTrans_Asset</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>DebitAmountReportingCurrency</Name>
+			<DataField>AmountDebitReportingCurrency</DataField>
+			<DataSource>LedgerJournalTrans_Asset</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>FinTagDisplayValue</Name>
+			<DataField>DisplayValue</DataField>
+			<DataSource>FinTag</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>OffsetFinTagDisplayValue</Name>
+			<Label>@FinTag:FinTag_OffsetDisplayValue</Label>
+			<DataField>DisplayValue</DataField>
+			<DataSource>OffSetFinTag</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>LedgerJournalTrans_Asset</Name>
+			<AccessModifier>Private</AccessModifier>
+			<AllowEdit>No</AllowEdit>
+			<AllowEditOnCreate>No</AllowEditOnCreate>
+			<DataField>RefRecId</DataField>
+			<DataSource>LedgerJournalTrans_Asset</DataSource>
+		</AxDataEntityViewField>
+	</Fields>
+	<Mappings />
+	<PropertyModifications />
+	<Relations>
+		<AxDataEntityViewRelation>
+			<Name>ValueModel</Name>
+			<Cardinality>ZeroMore</Cardinality>
+			<RelatedDataEntity>AssetValueModelSetupEntity</RelatedDataEntity>
+			<RelatedDataEntityCardinality>ZeroOne</RelatedDataEntityCardinality>
+			<RelationshipType>Association</RelationshipType>
+			<Constraints>
+				<AxDataEntityViewRelationConstraint xmlns=""
+					i:type="AxDataEntityViewRelationConstraintField">
+					<Name>RelationConstraintField1</Name>
+					<Field>ValueModel</Field>
+					<RelatedField>ValueModelId</RelatedField>
+				</AxDataEntityViewRelationConstraint>
+			</Constraints>
+		</AxDataEntityViewRelation>
+	</Relations>
+</AxDataEntityViewExtension>

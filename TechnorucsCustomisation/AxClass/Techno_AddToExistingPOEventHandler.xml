@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_AddToExistingPOEventHandler</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Event handler class that supports adding Purchase Requisition lines
+/// to an existing Purchase Order.
+///
+/// This class contains event handlers invoked from the Purchase Order
+/// and Purchase Requisition user interface actions.
+/// </summary>
+internal final class Techno_AddToExistingPOEventHandler
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>PRTOPOButtonControl_OnClicked</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Handles the click event of the "Add PR to Existing PO" button.
+    /// This event handler retrieves the selected Purchase Requisition line
+    /// and invokes the service logic to add it to the selected Purchase Order.
+    /// </summary>
+    /// <param name="sender">
+    /// The form control (button) that raised the Clicked event.
+    /// </param>
+    /// <param name="e">
+    /// The event arguments associated with the button click.
+    /// </param>
+    [FormControlEventHandler(formControlStr(PurchReqTable, PRTOPOButtonControl), FormControlEventType::Clicked)]
+    public static void PRTOPOButtonControl_OnClicked(FormControl sender, FormControlEventArgs e)
+    {
+   
+        FormRun formRun = sender.formRun();
+
+        // ==================================================
+        // 1. PR HEADER
+        // ==================================================
+        
+        FormDataSource prHeaderDs =
+            formRun.dataSource(
+                formDataSourceStr(PurchReqTable, PurchReqTable));
+
+        PurchReqTable prHeader = prHeaderDs.cursor();
+
+        if (!prHeader ||
+            prHeader.RequisitionStatus != PurchReqRequisitionStatus::Approved)
+        {
+            error("@Technorucs:Techno179");
+            return;
+        }
+
+        // ==================================================
+        // 2. SELECTED PR LINE
+        // ==================================================
+        FormDataSource prLineDs =
+            formRun.dataSource(
+                formDataSourceStr(PurchReqTable, PurchReqLine));
+
+        PurchReqLine prLine = prLineDs.cursor();
+
+        if (!prLine || !prLine.RecId)
+        {
+            error("@Technorucs:Techno180");
+            return;
+        }
+
+        if (!prLine.VendAccount)
+        {
+            error("@Technorucs:Techno181");
+            return;
+        }
+        // ==================================================
+        //  Not allowing mixed PR (D365FO CORRECT WAY)
+        // ==================================================
+
+        MultiSelectionHelper selectionHelper =
+        MultiSelectionHelper::createFromCaller(formRun);
+
+        selectionHelper.parmDatasource(prLineDs);
+
+        Common      commonBuf;
+        PurchReqLine prLineCheck;
+        VendAccount  firstVendor;
+        boolean      vendorInitialized = false;
+
+        // Get first selected record
+        commonBuf = selectionHelper.getFirst();
+
+        if (!commonBuf)
+        {
+            error("Please select at least one PR line.");
+            return;
+        }
+
+        // Loop through ONLY selected PR lines
+        while (commonBuf)
+        {
+            prLineCheck = commonBuf as PurchReqLine;
+
+            if (!vendorInitialized)
+            {
+                firstVendor = prLineCheck.VendAccount;
+                vendorInitialized = true;
+            }
+            else if (prLineCheck.VendAccount != firstVendor)
+            {
+                error("@Technorucs:Techno198"); // Mixed vendors not allowed
+                return;
+            }
+
+            commonBuf = selectionHelper.getNext();
+        }
+       
+
+
+        // ==================================================
+        // 3. PO SELECTION POPUP
+        // ==================================================
+        Args args = new Args();
+        args.name(formStr(AddToExistingPOForm));
+        args.parm(prLine.VendAccount);
+
+        FormRun popup = classFactory.formRunClass(args);
+        popup.init();
+        popup.run();
+        popup.wait();
+
+        if (!popup.args() || !popup.args().parm())
+        {
+            warning("@Technorucs:Techno182");
+            return;
+        }
+
+        RecId poRecId = str2int64(popup.args().parm());
+        PurchTable poHeader = PurchTable::findRecId(poRecId, true);
+
+        if (!poHeader)
+        {
+            error("@Technorucs:Techno183");
+            return;
+        }
+
+        // ==================================================
+        // 4. ADD PR LINE TO PO
+        // ==================================================
+        try
+        {
+            ttsbegin;
+
+            PurchReqLine prLineLoop;
+
+            while select forUpdate prLineLoop
+        where prLineLoop.PurchReqTable   == prHeader.RecId
+           && prLineLoop.VendAccount     == prLine.VendAccount
+           && prLineLoop.PurchLineCreated == NoYes::No
+           {
+                Techno_AddPRToPOService::addPRLineToPO(
+            prLineLoop,
+            poHeader);
+               
+           }
+            info(strFmt(
+            "@Technorucs:Techno185",
+            poHeader.PurchId));
+            Techno_AddPRToPOService::closePRHeaderIfRequired(prHeader.RecId);
+            ttscommit;
+            //Techno_AddPRToPOService::closePRHeaderIfRequired(prHeader);
+            //if (formRun && SysFormRun::hasMethod(formRun, identifierStr('formUpdate')))
+            //{
+            //    formRun.formUpdate();
+            //    formRun.refreshDatasource();
+            //}
+          
+        }
+        catch (Exception::Error)
+        {
+            ttsabort;
+            error("@Technorucs:Techno184");
+            return;
+        }
+        
+
+        // ==================================================
+        // 5. SAFE REFRESH (FINAL & CORRECT)
+        // ==================================================
+       
+        prHeaderDs.research(true);
+     
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

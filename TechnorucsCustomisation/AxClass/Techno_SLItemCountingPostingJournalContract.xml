@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLItemCountingPostingJournalContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract class used to pass parameters to the SLItemCountingPostingJournal class when running as a batch job.  This allows us to avoid issues with serialization of the SLItemCountingPostingJournal class which contains references to other complex objects such as the ledger and inventory dimensions.
+/// </summary>
+[DataContract]
+class Techno_SLItemCountingPostingJournalContract
+{
+    RefRecId stagingRecId;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmStagingRecId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the staging record ID for the journal line.
+    /// </summary>
+    /// <param name = "_stagingRecId"></param>
+    /// <returns></returns>
+    [DataMember('stagingRecId')]
+    public RefRecId parmStagingRecId(RefRecId _stagingRecId = stagingRecId)
+    {
+        stagingRecId = _stagingRecId;
+        return stagingRecId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

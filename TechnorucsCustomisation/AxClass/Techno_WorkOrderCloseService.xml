@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderCloseService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+public class Techno_WorkOrderCloseService extends SysOperationServiceBase
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>processWorkOrderClose</Name>
+				<Source><![CDATA[
+    ///<summary>
+    /// Processes the work order creation request.
+    /// </summary>
+    /// <param name="_request">The work order creation request contract.</param>
+    /// <returns>The work order creation response contract.</returns>
+    public void  processWorkOrderClose()
+    {
+        Techno_WorkOrderStagingHeader   stagingHeader;
+        EntAssetWorkOrderTable          entAssetWorkOrderTable;
+        EntAssetWorkOrderLine           entAssetWorkOrderLine;
+        EntAssetWorkOrderLifecycleState entAssetWorkOrderLifecycleState,entAssetWorkOrderLifecycleStateClose;
+        utcdatetime                     startDateTime, endDateTime;
+        ProjTable                       projTable;
+        
+        startDateTime = DateTimeUtil::newDateTime(DateTimeUtil::date(DateTimeUtil::getSystemDateTime()), 0);
+        
+        endDateTime = DateTimeUtil::newDateTime(
+                DateTimeUtil::date(DateTimeUtil::getSystemDateTime()),
+                86399);
+        
+        try
+        {
+            while select stagingHeader
+                where stagingHeader.Status == Techno_Status::Processed
+                 && stagingHeader.CreatedDateTime >= startDateTime
+                && stagingHeader.CreatedDateTime <= endDateTime
+            {
+                select entAssetWorkOrderLifecycleState
+                    where entAssetWorkOrderLifecycleState.WorkOrderLifecycleStateId == 'COMPLETE';
+
+                select entAssetWorkOrderLifecycleStateClose
+                    where entAssetWorkOrderLifecycleStateClose.WorkOrderLifecycleStateId == 'CLOSED';
+
+                select forupdate entAssetWorkOrderTable
+                    where  entAssetWorkOrderTable.WorkOrderId == stagingHeader.WorkOrderNum;
+                if(entAssetWorkOrderTable)
+                {
+                    ttsbegin;
+                    entAssetWorkOrderTable.WorkOrderLifecycleState = entAssetWorkOrderLifecycleState.RecId;
+                    entAssetWorkOrderTable.Active = entAssetWorkOrderLifecycleState.WorkOrderActive;
+                    if (entAssetWorkOrderTable.validateWrite())
+                    {
+                        entAssetWorkOrderTable.update();
+                    }
+                    ttscommit;
+
+                    if(entAssetWorkOrderTable.WorkOrderLifecycleState == entAssetWorkOrderLifecycleState.RecId)
+                    {
+                        ttsbegin;
+                        entAssetWorkOrderTable.WorkOrderLifecycleState = entAssetWorkOrderLifecycleStateClose.RecId;
+                        entAssetWorkOrderTable.Active = entAssetWorkOrderLifecycleStateClose.WorkOrderActive;
+                        entAssetWorkOrderTable.ExpectedEnd = DateTimeUtil::newDateTime(
+                        systemDateGet(),
+                        86340);
+                        if (entAssetWorkOrderTable.validateWrite())
+                        {
+                            entAssetWorkOrderTable.update();
+                        }
+                        ttscommit;
+                    }
+
+                    while select entAssetWorkOrderLine
+                        where entAssetWorkOrderLine.WorkOrder == entAssetWorkOrderTable.RecId
+                    if(entAssetWorkOrderLine.ProjId)
+                    {
+                        projTable = ProjTable::find(entAssetWorkOrderLine.ProjId);
+                       
+                        ttsbegin;
+                        projTable.selectForUpdate(true);
+                        projTable.Status = ProjStatus::Completed;
+                        projTable.update();
+                        ttscommit;
+                        
+                    }
+
+                }
+            }
+        }
+        catch (Exception::Error)
+        {
+            ttsabort;
+
+            System.Exception clr;
+            clr = CLRInterop::getLastException();
+            clr = clr.InnerException;
+            
+            str errorStr = clr.ToString();
+
+            // Log in batch history without touching staging
+            error(strFmt("Work order %1 failed to close process: %2",
+                     entAssetWorkOrderTable.WorkOrderId,
+                     errorStr));
+        }
+        catch
+        {
+            ttsabort;
+
+            System.Exception clr;
+            clr = CLRInterop::getLastException();
+            clr = clr.InnerException;
+            
+            str errorStr = clr.ToString();
+
+            // Log in batch history without touching staging
+            error(strFmt("Work order %1 failed to close process: %2",
+                     entAssetWorkOrderTable.WorkOrderId,
+                     errorStr));
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

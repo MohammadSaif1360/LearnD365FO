@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxEnum xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Tech_CopyLinesScope</Name>
+	<Help>@Technorucs:CopyLinesScope</Help>
+	<Label>@Technorucs:CopyLinesScope</Label>
+	<EnumValues>
+		<AxEnumValue>
+			<Name>CurrentUsers</Name>
+			<Label>@Technorucs:CurrentUser</Label>
+		</AxEnumValue>
+		<AxEnumValue>
+			<Name>AllUsers</Name>
+			<Label>@Technorucs:AllUsers</Label>
+			<Value>1</Value>
+		</AxEnumValue>
+	</EnumValues>
+</AxEnum>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderCloseController</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+class Techno_WorkOrderCloseController extends SysOperationServiceController
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>new</Name>
+				<Source><![CDATA[
+    ///<summary>
+    /// Constructor – tell framework which service & method to execute
+    /// </summary>
+    public void new()
+    {
+        super(classStr(Techno_WorkOrderCloseService),
+        methodStr(Techno_WorkOrderCloseService,processWorkOrderClose),
+        SysOperationExecutionMode::Asynchronous);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>defaultCaption</Name>
+				<Source><![CDATA[
+    public ClassDescription defaultCaption()
+    {
+        return "@Technorucs:Techno_301";
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>construct</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Factory method
+    /// </summary>
+    /// <param name = "_mode">The execution mode indicating whether the operation should run synchronously or asynchronously.</param>
+    /// <returns>controller</returns>
+    public static Techno_WorkOrderCloseController construct(SysOperationExecutionMode _mode = SysOperationExecutionMode::Asynchronous)
+    {
+        Techno_WorkOrderCloseController controller = new Techno_WorkOrderCloseController();
+
+        controller.parmExecutionMode(_mode);
+       
+        return controller;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// main method - to call the controller
+    /// </summary>
+    /// <param name = "_args"> The runtime arguments passed to the controller.</param>
+    public static void main(Args _args)
+    {
+        Techno_WorkOrderCloseController controller = Techno_WorkOrderCloseController::construct();
+
+        controller.parmArgs(_args);
+
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PurchTable_EventHandler</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+internal final class Techno_PurchTable_EventHandler
+{
+    
+    /// <summary>
+    ///
+    /// </summary>
+    /// <param name="sender"></param>
+    /// <param name="e"></param>
+    /// <summary>
+    ///
+    /// </summary>
+    /// <param name="sender"></param>
+    /// <param name="e"></param>
+    //[FormControlEventHandler(formControlStr(PurchTable, DuplicateButton), FormControlEventType::Clicked)]
+    //public static void DuplicateButton_OnClicked(FormControl sender, FormControlEventArgs e)
+
+    //{
+    //    Dialog dialog;
+    //    DialogField dlgField;
+    //    int duplicateCount;
+
+    //    try
+    //    {
+    //        // Step 1: Create a dialog for user input
+    //        dialog = new Dialog("@Technorucs:Techno174");
+    //        dlgField = dialog.addField(extendedTypeStr(Integer), "@Technorucs:Techno172");
+    //        dlgField.value(1);
+
+    //        // Step 2: Show dialog and handle input
+    //        if (dialog.run())
+    //        {
+    //            duplicateCount = dlgField.value();
+
+    //            if (duplicateCount <= 0)
+    //            {
+    //                warning("@Technorucs:Techno161");
+    //                return;
+    //            }
+
+    //            info(strFmt("User entered duplication count: %1", duplicateCount));
+
+    //            // Step 3: Call helper logic
+    //            Techno_PurchLineDuplicateHelper::duplicateLines(sender, duplicateCount);
+    //        }
+    //        else
+    //        {
+    //            info("@Technorucs:Techno173");
+    //        }
+    //    }
+    //    catch (Exception::Error)
+    //    {
+    //        error("@Technorucs:Techno175");
+    //    }
+
+
+    //}
+
+}
+]]></Declaration>
+		<Methods />
+	</SourceCode>
+</AxClass>

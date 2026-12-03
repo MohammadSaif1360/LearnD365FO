@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_CreatePOEventHandler</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/*
+-----------------------------------------------------------------------
+Class  : Techno_CreatePOEventHandler
+Purpose: Handles Create PO button click from Purchase Requisition.
+Creates PO(s) ONLY for selected PR lines.
+-----------------------------------------------------------------------
+*/
+internal final class Techno_CreatePOEventHandler
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>CreatePOButtonControl_OnClicked</Name>
+				<Source><![CDATA[
+    [FormControlEventHandler(
+        formControlStr(PurchReqTable, CreatePOButtonControl),
+        FormControlEventType::Clicked)]
+    public static void CreatePOButtonControl_OnClicked(
+        FormControl sender,
+        FormControlEventArgs e)
+    {
+        FormRun              formRun = sender.formRun();
+        PurchReqTable        reqTable;
+        PurchReqLine         prLine;
+        FormDataSource       prLineDs;
+        MultiSelectionHelper selectionHelper;
+
+        // IMPORTANT: Must be Types::Record (PurchReqLine is a record)
+        List                 selectedLines = new List(Types::Record);
+
+        Techno_PRToPOService service;
+
+        PurchTable           purchTable;
+        PurchLine            purchLine;
+        Set                  poSet = new Set(Types::String);
+        SetEnumerator        enum;
+        str                  poNumbers = "";
+        boolean              isFirst = true;
+
+        // ------------------------------------------------------------------
+        // 1. Get current PR header
+        // ------------------------------------------------------------------
+        reqTable = formRun.dataSource(
+                        formDataSourceStr(PurchReqTable, PurchReqTable)
+                   ).cursor();
+
+        // ------------------------------------------------------------------
+        // 2. Get PR line datasource
+        // ------------------------------------------------------------------
+        prLineDs = formRun.dataSource(
+                        formDataSourceStr(PurchReqTable, PurchReqLine)
+                   );
+
+        selectionHelper = MultiSelectionHelper::createFromCaller(formRun);
+        selectionHelper.parmDatasource(prLineDs);
+
+        // ------------------------------------------------------------------
+        // 3. Validate & collect selected lines
+        // ------------------------------------------------------------------
+        for (prLine = selectionHelper.getFirst();
+        prLine;
+        prLine = selectionHelper.getNext())
+        {
+            //if (prLine.RequisitionStatus == PurchReqRequisitionStatus::Closed)
+            //{
+            //    error("One or more selected Purchase Requisition lines are Closed. You cannot create or add a Purchase Order for closed lines.");
+            //    return;
+            //}
+            if (!prLine.VendAccount)
+            {
+                error("Vendor is missing on one of the selected lines.");
+                return;
+            }
+
+            selectedLines.addEnd(prLine);
+        }
+
+        if (selectedLines.elements() == 0)
+        {
+            error("Please select at least one Purchase Requisition line.");
+            return;
+        }
+
+        // ------------------------------------------------------------------
+        // 4. Capture time BEFORE PO creation
+        // ------------------------------------------------------------------
+        UtcDateTime startDateTime = DateTimeUtil::utcNow();
+
+        // ------------------------------------------------------------------
+        // 5. Create PO(s)
+        // ------------------------------------------------------------------
+        ttsbegin;
+        service = new Techno_PRToPOService();
+        service.createPOFromSelectedLines(selectedLines);
+        ttscommit;
+
+        // ------------------------------------------------------------------
+        // 6. Fetch ONLY newly created POs (safe filter)
+        // ------------------------------------------------------------------
+        while select purchTable
+            where purchTable.CreatedDateTime >= startDateTime
+               && purchTable.CreatedBy == curUserId()
+            exists join purchLine
+                where purchLine.PurchId == purchTable.PurchId
+        {
+            poSet.add(purchTable.PurchId);
+        }
+
+        // ------------------------------------------------------------------
+        // 7. Build PO number list
+        // ------------------------------------------------------------------
+        enum = poSet.getEnumerator();
+        while (enum.moveNext())
+        {
+            if (!isFirst)
+            {
+                poNumbers += ", ";
+            }
+
+            poNumbers += enum.current();
+            isFirst = false;
+        }
+
+        // ------------------------------------------------------------------
+        // 8. Final info message
+        // ------------------------------------------------------------------
+        if (poNumbers)
+        {
+            info(strFmt(
+                "@Technorucs:Techno188",   // Purchase Orders %1 created from PR %2
+                poNumbers,
+                reqTable.PurchReqId
+            ));
+        }
+        else
+        {
+            warning("@Technorucs:Techno189");
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

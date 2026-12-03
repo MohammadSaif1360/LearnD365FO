@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLItemCountingJournalHeaderResponse</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Contract class for header response
+/// </summary>
+[DataContract]
+public class Techno_SLItemCountingJournalHeaderResponse
+{
+    InventJournalId  journalId;
+    str              description;
+    InventSiteId     site;
+    InventLocationId warehouse;
+    str              createdDateTime;
+    guid             transactionId;
+    List             lines;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>new</Name>
+				<Source><![CDATA[
+    public void new()
+    {
+        super();
+        lines = new List(Types::Class);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmJournalId</Name>
+				<Source><![CDATA[
+    [DataMember("JournalId")]
+    public InventJournalId parmJournalId(InventJournalId _journalId = journalId)
+    {
+        journalId = _journalId;
+        return journalId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmDescription</Name>
+				<Source><![CDATA[
+    [DataMember("JournalDescription")]
+    public str parmDescription(str _description = description)
+    {
+        description = _description;
+        return description;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmSite</Name>
+				<Source><![CDATA[
+    [DataMember("SiteId")]
+    public InventSiteId parmSite(InventSiteId _site = site)
+    {
+        site = _site;
+        return site;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWarehouse</Name>
+				<Source><![CDATA[
+    [DataMember("WarehouseId")]
+    public InventLocationId parmWarehouse(InventLocationId _warehouse = warehouse)
+    {
+        warehouse = _warehouse;
+        return warehouse;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmCreatedDateTime</Name>
+				<Source><![CDATA[
+    [DataMember("CreatedDateTime")]
+    public str parmCreatedDateTime(str _createdDateTime = createdDateTime)
+    {
+        createdDateTime = _createdDateTime;
+        return createdDateTime;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    [DataMember("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLines</Name>
+				<Source><![CDATA[
+    [DataMember('Lines'),
+    DataCollection(Types::Class, classStr(Techno_SLItemCountingJournalLineResponse)),
+    AifCollectionTypeAttribute('Lines', Types::Class, classStr(Techno_SLItemCountingJournalLineResponse)),
+    AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_SLItemCountingJournalLineResponse))]
+    
+    public List parmLines(List _lines = lines)
+    {
+        lines = _lines;
+        return lines;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

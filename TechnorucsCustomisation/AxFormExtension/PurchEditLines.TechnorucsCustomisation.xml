@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxFormExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V6">
+	<Name>PurchEditLines.TechnorucsCustomisation</Name>
+	<ControlModifications>
+		<AxExtensionModification xmlns="">
+			<Name>OK</Name>
+			<PropertyModifications>
+				<AxPropertyModification>
+					<Name>HelpText</Name>
+					<Value>OK</Value>
+				</AxPropertyModification>
+			</PropertyModifications>
+		</AxExtensionModification>
+	</ControlModifications>
+	<Controls>
+		<AxFormExtensionControl xmlns="">
+			<Name>FormExtensionControlj3oi0fa51</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>Tech_ExternalItemId</Name>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataMethod>Tech_PurchParmLine_T_Extension.tech_PurchExternalItemId</DataMethod>
+				<DataSource>PurchParmLine</DataSource>
+				<Label>External item</Label>
+			</FormControl>
+			<Parent>gridParmLine</Parent>
+			<PositionType>AfterItem</PositionType>
+			<PreviousSibling>PurchParmLine_ProcurementCategory</PreviousSibling>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>Copyphmfkyxf1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>Tech_OEMNO</Name>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataSource>PurchParmLine</DataSource>
+				<Label>OEM NO</Label>
+			</FormControl>
+			<Parent>gridParmLine</Parent>
+			<PositionType>AfterItem</PositionType>
+			<PreviousSibling>PurchParmLine_ProcurementCategory</PreviousSibling>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>Copylewfqdjs1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>Tech_VendorNo</Name>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataMethod>Tech_PurchParmLine_T_Extension.tech_VendAccount</DataMethod>
+				<DataSource>PurchParmLine</DataSource>
+				<Label>Vendor Account</Label>
+			</FormControl>
+			<Parent>gridParmLine</Parent>
+			<PositionType>AfterItem</PositionType>
+			<PreviousSibling>PurchParmLine_ProcurementCategory</PreviousSibling>
+		</AxFormExtensionControl>
+		<AxFormExtensionControl xmlns="">
+			<Name>Copyx3ejksyu1</Name>
+			<FormControl xmlns=""
+				i:type="AxFormStringControl">
+				<Name>Tech_VendorName</Name>
+				<Type>String</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<DataMethod>Tech_PurchParmLine_T_Extension.tech_VendorName</DataMethod>
+				<DataSource>PurchParmLine</DataSource>
+				<Label>Vendor name</Label>
+			</FormControl>
+			<Parent>gridParmLine</Parent>
+			<PositionType>AfterItem</PositionType>
+			<PreviousSibling>PurchParmLine_ProcurementCategory</PreviousSibling>
+		</AxFormExtensionControl>
+	</Controls>
+	<DataSourceModifications />
+	<DataSourceReferences />
+	<DataSources />
+	<Parts />
+	<PropertyModifications />
+</AxFormExtension>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_VendPackingSlipJour_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Table extension for VendPackingSlipJour used to support
+/// Scatterlink-related enhancements and derived information
+/// for vendor packing slip records.
+/// </summary>
+[ExtensionOf(tableStr(VendPackingSlipJour))]
+ final class Techno_VendPackingSlipJour_Extension
+{
+    //public display str postedViaScatterlink()
+    //{
+    //    Techno_SLProductReceiptStagingHeader stagingHeader;
+
+    //    select firstonly stagingHeader
+    //        where stagingHeader.ProductReceipt == this.PackingSlipId
+    //          && stagingHeader.PurchaseOrderID == this.PurchId;
+
+
+    //    if (stagingHeader)
+    //    {
+    //        return "Scatterlink";
+    //    }
+
+    //    return "";
+    //}
+
+}
+]]></Declaration>
+		<Methods />
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLProductReceiptService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Service class responsible for inserting data into staging tables
+/// </summary>
+[SysEntryPointAttribute(true)]
+public class Techno_SLProductReceiptService
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>validatePayload</Name>
+				<Source><![CDATA[
+    /// <summary>
+    ///  This method validates the payload while inserting data into table
+    /// </summary>
+    /// <param name = "_productReceiptHeader">Contract class </param>
+    /// <returns>returnsn str message</returns>
+    public str validatePayload(Techno_SLProductReceiptHeaderContract _productReceiptHeader)
+    {
+        str errorStr;
+
+        if (!_productReceiptHeader.parmLegalEntityId())
+        {
+            errorStr += "@Technorucs:Techno131";
+        }
+
+        if (!_productReceiptHeader.parmPurchaseOrderId())
+        {
+            errorStr += "@Technorucs:Techno132";
+        }
+
+        if (!_productReceiptHeader.parmVendorAccountId())
+        {
+            errorStr += "@Technorucs:Techno133";
+        }
+
+        if (!_productReceiptHeader.parmProductReceiptId())
+        {
+            errorStr += "@Technorucs:Techno134";
+        }
+
+        if (!_productReceiptHeader.parmProductReceiptDate())
+        {
+            errorStr += "@Technorucs:Techno135";
+        }
+
+
+        ListEnumerator linesEnum = _productReceiptHeader.parmProductReceiptLines().getEnumerator();
+        Techno_SLProductReceiptLinesContract line;
+
+        int lineNum = 1;
+        while (linesEnum.moveNext())
+        {
+            line = linesEnum.current();
+
+            if (!line.parmLegalEntityId())
+            {
+                errorStr += strFmt("@Technorucs:Techno136", lineNum);
+            }
+
+            if(line.parmLegalEntityId()
+                && line.parmLegalEntityId() != _productReceiptHeader.parmLegalEntityId())
+            {
+                errorStr += strFmt("@Technorucs:Techno128", lineNum);
+            }
+
+            if (!line.parmPurchaseOrderId())
+            {
+                errorStr += strFmt("@Technorucs:Techno137", lineNum);
+            }
+
+            if(line.parmPurchaseOrderId() 
+                && line.parmPurchaseOrderId() != _productReceiptHeader.parmPurchaseOrderId())
+            {
+                errorStr += strFmt("@Technorucs:Techno130", lineNum);
+            }
+
+            if (!line.parmProductReceiptId())
+            {
+                errorStr += strfmt("@Technorucs:Techno141", lineNum);
+            }
+
+            if(line.parmProductReceiptId()
+                && line.parmProductReceiptId() != _productReceiptHeader.parmProductReceiptId())
+            {
+                errorStr += strFmt("@Technorucs:Techno129", lineNum);
+            }
+
+            if (!line.parmQty())
+            {
+                errorStr += strFmt("@Technorucs:Techno143", lineNum);
+            }
+
+            if (!line.parmLotId())
+            {
+                errorStr += strFmt("@Technorucs:Techno144", lineNum);
+            }
+            if(line.parmItemId() && line.parmLotId())
+            {
+                if(!line.parmSite() ||  !line.parmWarehouse() || !line.parmLocation())
+                {
+                    errorStr += strFmt("@Technorucs:Techno397", lineNum,line.parmLotId());
+                }
+            }
+
+            lineNum++;
+        }
+
+        return errorStr;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>createProductReceipt</Name>
+				<Source><![CDATA[
+    /// <summary>
+    ///  Method triggerred when the service is called
+    /// </summary>
+    /// <param name = "productReceiptHeader">Contract class</param>
+    /// <returns>return response</returns>
+    public Techno_SLProductReceiptResponseContract createProductReceipt(
+        Techno_SLProductReceiptHeaderContract   productReceiptHeader)
+    {
+        Techno_SLProductReceiptResponseContract response =
+            new Techno_SLProductReceiptResponseContract();
+
+        Techno_SLProductReceiptStagingHeader stagingHeader;
+        Techno_SLProductReceiptStagingLines stagingLine;
+        SysUserInfo sysUserInfo;
+
+        SysInfologEnumerator enumerator;
+        SysInfologMessageStruct msgStruct;
+        Exception exception;
+        str errorStr;
+        Counter i;
+
+        try
+        {
+            ttsBegin;
+            errorStr = this.validatePayload(productReceiptHeader); 
+
+            if (errorStr)
+            {
+                response.parmIsSuccess(false);
+                response.parmMessage(errorStr);
+                return response;
+            }
+            stagingHeader.clear();
+            stagingHeader.LegalEntityID      = productReceiptHeader.parmLegalEntityId();
+            stagingHeader.PurchaseOrderId    = productReceiptHeader.parmPurchaseOrderId();
+            stagingHeader.VendorAccountId    = productReceiptHeader.parmVendorAccountId();
+            stagingHeader.ProductReceipt     = productReceiptHeader.parmProductReceiptId();
+            stagingHeader.ProductReceiptDate = productReceiptHeader.parmProductReceiptDate();
+            stagingHeader.VendorName         = productReceiptHeader.parmVendorName();
+            stagingHeader.Message            = productReceiptHeader.parmMessage();
+            stagingHeader.TransactionId      = productReceiptHeader.parmTransactionId();
+            stagingHeader.Source             = InternalExternal::External;
+
+            select firstonly sysUserInfo 
+                where sysUserInfo.Email == productReceiptHeader.parmUserId();
+            if(sysUserInfo.Email)
+            {
+                stagingHeader.UserID         = sysUserInfo.Id;
+            }
+            else
+            {
+                stagingHeader.UserId         = productReceiptHeader.parmUserId();
+            }
+            if (stagingHeader.validateWrite())
+            {
+                stagingHeader.insert();
+            }
+
+            ListEnumerator linesEnum = productReceiptHeader.parmProductReceiptLines().getEnumerator();
+            Techno_SLProductReceiptLinesContract line;
+
+            while (linesEnum.moveNext())
+            {
+                line = linesEnum.current();
+
+                stagingLine.clear();
+                stagingLine.LegalEntityId       = line.parmLegalEntityId();
+                stagingLine.PurchaseOrderId     = line.parmPurchaseOrderId();
+                stagingLine.ProductReceipt      = line.parmProductReceiptId();
+                stagingLine.LotId               = line.parmLotId();
+                stagingLine.ItemId              = line.parmItemId();
+                stagingLine.ExternalItemId      = line.parmExternalItemNumber();
+                stagingLine.Qty                 = line.parmQty();
+                stagingLine.ProcurementCategory = line.parmProcurementCategory();
+                stagingLine.Site                = line.parmSite();
+                stagingLine.Warehouse           = line.parmWarehouse();
+                stagingLine.Location            = line.parmLocation();
+                stagingLine.SerialNumber        = line.parmSerialNumber();
+                stagingLine.TransactionId       = line.parmTransactionId();
+
+                stagingLine.insert();
+            }
+
+            ListEnumerator attachmentEnum = productReceiptHeader.parmAttachment().getEnumerator();
+            Techno_SLProductReceiptAttachmentContract   attachment;
+            while (attachmentEnum.moveNext())
+            {
+                attachment = attachmentEnum.current();
+                this.createAttachment(stagingHeader,attachment.parmData(),attachment.parmFilename(), attachment.parmContentType());
+            }
+            ttsCommit;
+
+            response.parmIsSuccess(true);
+            response.parmMessage("@Technorucs:Techno139");
+
+            if(stagingHeader.RecId != 0)
+            {
+                Techno_SLPRoductReceiptPostController controller = new Techno_SLPRoductReceiptPostController();
+                Techno_SLPRoductReceiptPostContract contract = controller.getDataContractObject() as Techno_SLPRoductReceiptPostContract;
+                contract.parmPRStagingRecid(stagingHeader.RecId);
+                controller.parmShowDialog(false);
+                controller.parmExecutionMode(SysOperationExecutionMode::ReliableAsynchronous);
+                
+                controller.startOperation();
+            }
+        }
+        catch(exception::CLRError)
+        {
+            System.Exception clr;
+            clr = CLRInterop::getLastException();
+            clr = clr.InnerException;
+            
+            errorStr += clr.ToString();
+
+            response.parmIsSuccess(false);
+            response.parmMessage(errorStr);
+        }
+        catch
+        {
+                        
+            i = 0;
+            ++i;
+
+            enumerator = SysInfologEnumerator::newData(infolog.cut(i));
+            while (enumerator.moveNext())
+            {
+                msgStruct = new SysInfologMessageStruct(enumerator.currentMessage());
+                exception = enumerator.currentException();
+                errorStr += msgStruct.message() + "@Technorucs:Techno127";
+            }
+
+            response.parmIsSuccess(false);
+            response.parmMessage(errorStr);
+        }
+        
+        return response;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>createAttachment</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Responsible for document uploading 
+    /// </summary>
+    /// <param name = "_table">common</param>
+    /// <param name = "_base64fileContent"Notes></param>
+    /// <param name = "_fileName">filename</param>
+    /// <param name = "contentType">str</param>
+    public void createAttachment(Common _table, Notes _base64fileContent, Filename _fileName, Str   contentType)
+    {
+        System.IO.MemoryStream      memoryStream;
+        DocuRef                     docuRef;
+        #define.File('File')
+
+        try
+        {
+            if (_table.RecId && _base64fileContent && _fileName)
+            {
+
+                docuRef.clear();
+                docuRef.RefTableId      = _table.TableId;
+                docuRef.RefRecId        = _table.RecId;
+                docuRef.RefCompanyId    = 'dat';
+                docuRef.TypeId          = contentType;//#File;
+                docuRef.Name            = System.IO.Path::GetFileNameWithoutExtension(_fileName);
+                docuRef.DocumentId      = newGuid();
+
+                if (docuRef.validateWrite())
+                {
+                    docuRef.insert();
+                    memoryStream = new System.IO.MemoryStream(System.Convert::FromBase64String(_base64fileContent));
+                    if (memoryStream != null)
+                    {
+                        using (System.IO.MemoryStream fileStream = memoryStream)
+                        {
+                            DocuAction action = docuRef.docuAction();
+                            action.attachFile(docuRef, _fileName, '', fileStream);
+                            Info("@Technorucs:Techno140");
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception::CLRError)
+        {
+
+            System.Exception e = CLRInterop::getLastException();
+            if (e != null)
+            {
+                e = e.InnerException;
+                throw error(e.ToString());
+            }
+
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

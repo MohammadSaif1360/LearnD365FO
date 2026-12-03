@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLItemCountingJournalContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Contract class to store the Item counting journal data into the staging header table
+/// </summary>
+[DataContract]
+public class Techno_SLItemCountingJournalContract
+{
+    DataAreaId          legalEntityId;
+    str                 journalNameId;
+    str                 description;
+    InventSiteId        site;
+    InventLocationId    warehouse;
+    str                 location;
+    guid                transactionId;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntityId</Name>
+				<Source><![CDATA[
+    //Gets or sets the legal entity
+    [DataMember("LegalEntity")]
+    public DataAreaId parmLegalEntityId(DataAreaId _legalEntityId = legalEntityId)
+    {
+        legalEntityId = _legalEntityId;
+        return legalEntityId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmJournalNameId</Name>
+				<Source><![CDATA[
+    //Gets or sets the JournalName
+    [DataMember("JournalName")]
+    public str parmJournalNameId(str _journalNameId = journalNameId)
+    {
+        journalNameId = _journalNameId;
+        return journalNameId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmDescription</Name>
+				<Source><![CDATA[
+    //Gets or sets the JournalDescription
+    [DataMember("JournalDescription")]
+    public str parmDescription(str _description = description)
+    {
+        description = _description;
+        return description;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmSite</Name>
+				<Source><![CDATA[
+    //Gets or sets the Site
+    [DataMember("Site")]
+    public InventSiteId parmSite(InventSiteId _site = site)
+    {
+        site = _site;
+        return site;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWarehouse</Name>
+				<Source><![CDATA[
+    //Gets or sets the Warehouse
+    [DataMember("Warehouse")]
+    public InventLocationId parmWarehouse(InventLocationId _warehouse = warehouse)
+    {
+        warehouse = _warehouse;
+        return warehouse;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLocation</Name>
+				<Source><![CDATA[
+    //Gets or sets the Location
+    [DataMember("Location")]
+    public str parmLocation(str _location = location)
+    {
+        location = _location;
+        return location;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    //Gets or sets the TransactionId
+    [DataMember("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

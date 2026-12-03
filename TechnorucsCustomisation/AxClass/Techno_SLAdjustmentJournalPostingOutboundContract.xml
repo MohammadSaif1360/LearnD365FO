@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLAdjustmentJournalPostingOutboundContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// contract class for sending outbound callback for adjustment journal.
+/// </summary>
+[DataContract]
+class Techno_SLAdjustmentJournalPostingOutboundContract
+{
+    str                     journalId;
+    guid                    transactionId;
+    DataAreaId              legalEntity;
+    Techno_Status           status;
+    Techno_ErrorCodes       errorCodes;
+    str                     message;
+
+    
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntity</Name>
+				<Source><![CDATA[
+    [DataMember("LegalEntity")]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmJournalNameId</Name>
+				<Source><![CDATA[
+    [DataMemberAttribute("JournalId")]
+    public str parmJournalNameId(str _journalId= journalId)
+    {
+        journalId = _journalId;
+        return journalId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmStatus</Name>
+				<Source><![CDATA[
+    [DataMemberAttribute("Status")]
+    public Techno_Status parmStatus(Techno_Status _status = status)
+    {
+        status = _status;
+        return status;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmMessage</Name>
+				<Source><![CDATA[
+    [DataMemberAttribute("Message")]
+    public str parmMessage(str _message = message)
+    {
+        message = _message;
+        return message;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmErrorCode</Name>
+				<Source><![CDATA[
+    [DataMemberAttribute("ErrorCode")]
+    public Techno_ErrorCodes parmErrorCode(Techno_ErrorCodes _errorCodes = errorCodes)
+    {
+        errorCodes = _errorCodes;
+        return errorCodes;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    [DataMemberAttribute("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

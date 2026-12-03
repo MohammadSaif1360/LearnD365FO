@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxDataEntityViewExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>VendProductReceiptLineEntity.TechnorucsCustomisation</Name>
+	<DataSources />
+	<FieldGroupExtensions />
+	<FieldGroups />
+	<FieldModifications />
+	<Fields>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>Tech_VendorName</Name>
+			<Label>Vendor name</Label>
+			<DataField>Tech_VendorName</DataField>
+			<DataSource>VendPackingSlipTrans</DataSource>
+		</AxDataEntityViewField>
+		<AxDataEntityViewField xmlns=""
+			i:type="AxDataEntityViewMappedField">
+			<Name>Tech_VendorAccount</Name>
+			<HelpText>Vendor account</HelpText>
+			<DataField>Tech_VendorAccount</DataField>
+			<DataSource>VendPackingSlipTrans</DataSource>
+		</AxDataEntityViewField>
+	</Fields>
+	<Mappings />
+	<PropertyModifications />
+	<Relations />
+</AxDataEntityViewExtension>

@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_SLProductReceiptHeaderContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Contract class for product receipt header
+/// </summary>
+[DataContract]
+class Techno_SLProductReceiptHeaderContract
+{
+    DataAreaId              legalEntityId;
+    PurchId                 purchaseOrderId;
+    str                     vendorAccountId;
+    ProductReceiptId        productReceiptId;
+    TransDate               productReceiptDate;
+    VendName                vendorName;
+    str                     status;
+    str                     message;
+    str                     errorCode;
+    Guid                    transactionId;
+    str                     createdDateTime;
+    str                     modifiedDateTime;
+    str                     userId;
+    List                    productReceiptLines;
+    List                    attachment;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmLegalEntityId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the legal entity
+    /// </summary>
+    /// <param name = "_legalEntityId">The legal entity ID</param>
+    /// <returns>The legal entity ID</returns>
+    [DataMemberAttribute("LegalEntityId")]
+    public DataAreaId parmLegalEntityId(DataAreaId _legalEntityId = legalEntityId)
+    {
+        legalEntityId = _legalEntityId;
+        return legalEntityId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmPurchaseOrderId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the purchase order ID
+    /// </summary>
+    /// <param name = "_purchaseOrderId">The purchase order ID</param>
+    /// <returns>The purchase order ID</returns>
+    [DataMemberAttribute("PurchaseOrderId")]
+    public PurchId parmPurchaseOrderId(PurchId _purchaseOrderId = purchaseOrderId)
+    {
+        purchaseOrderId = _purchaseOrderId;
+        return purchaseOrderId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmVendorAccountId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the vendor account ID
+    /// </summary>
+    /// <param name = "_vendorAccountId">The vendor account ID</param>
+    /// <returns>The vendor account ID</returns>
+    [DataMemberAttribute("VendorAccountId")]
+    public str parmVendorAccountId(str _vendorAccountId = vendorAccountId)
+    {
+        vendorAccountId = _vendorAccountId;
+        return vendorAccountId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmProductReceiptId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the product receipt ID
+    /// </summary>
+    /// <param name = "_productReceiptId">The product receipt ID</param>
+    /// <returns>The product receipt ID</returns>
+    [DataMemberAttribute("ProductReceiptId")]
+    public ProductReceiptId parmProductReceiptId(ProductReceiptId _productReceiptId = productReceiptId)
+    {
+        productReceiptId = _productReceiptId;
+        return productReceiptId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmProductReceiptDate</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the product receipt date
+    /// </summary>
+    /// <param name = "_productReceiptDate">The product receipt date</param>
+    /// <returns>The product receipt date</returns>
+    [DataMemberAttribute("ProductReceiptDate")]
+    public TransDate parmProductReceiptDate(TransDate _productReceiptDate = productReceiptDate)
+    {
+        productReceiptDate = _productReceiptDate;
+        return productReceiptDate;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmVendorName</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the vendor name
+    /// </summary>
+    /// <param name = "_vendorName">The vendor name</param>
+    /// <returns>The vendor name</returns>
+    [DataMemberAttribute("VendorName")]
+    public VendName parmVendorName(VendName _vendorName = vendorName)
+    {
+        vendorName = _vendorName;
+        return vendorName;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmStatus</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the status
+    /// </summary>
+    /// <param name = "_status">The status</param>
+    /// <returns>The status</returns>
+    [DataMemberAttribute("Status")]
+    public str parmStatus(str _status = status)
+    {
+        status = _status;
+        return status;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmMessage</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the message
+    /// </summary>
+    /// <param name = "_message">The message details</param>
+    /// <returns>The message details</returns>
+    [DataMemberAttribute("Message")]
+    public str parmMessage(str _message = message)
+    {
+        message = _message;
+        return message;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmErrorCode</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the error code
+    /// </summary>
+    /// <param name = "_errorCode">The error code</param>
+    /// <returns>The error code</returns>
+    [DataMemberAttribute("ErrorCode")]
+    public str parmErrorCode(str _errorCode = errorCode)
+    {
+        errorCode = _errorCode;
+        return errorCode;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the transaction ID
+    /// </summary>
+    /// <param name = "_transactionId">The transaction ID</param>
+    /// <returns>The transaction ID</returns>
+    [DataMemberAttribute("TransactionId")]
+    public Guid parmTransactionId(Guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmCreatedDateTime</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the created date and time
+    /// </summary>
+    /// <param name = "_createdDateTime">The created date and time</param>
+    /// <returns>The created date and time</returns>
+    [DataMemberAttribute("CreatedDateTime")]
+    public str parmCreatedDateTime(str _createdDateTime = createdDateTime)
+    {
+        createdDateTime = _createdDateTime;
+        return createdDateTime;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmModifiedDateTime</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the modified date and time
+    /// </summary>
+    /// <param name = "_modifiedDateTime">The modified date and time</param>
+    /// <returns>The modified date and time</returns>
+    [DataMemberAttribute("ModifiedDateTime")]
+    public str parmModifiedDateTime(str _modifiedDateTime = modifiedDateTime)
+    {
+        modifiedDateTime = _modifiedDateTime;
+        return modifiedDateTime;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmUserId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the user ID
+    /// </summary>
+    /// <param name = "_userId">The user ID</param>
+    /// <returns>The user ID</returns>
+    [DataMemberAttribute("UserId")]
+    public str parmUserId(str _userId = userId)
+    {
+        userId = _userId;
+        return userId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmProductReceiptLines</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the product receipt lines
+    /// </summary>
+    /// <param name = "_productReceiptLines">The product receipt lines</param>
+    /// <returns>The product receipt lines list</returns>
+    
+    [
+        DataMemberAttribute('productReceiptLines'),
+        DataCollection(Types::Class, classStr(Techno_SLProductReceiptLinesContract)),
+        AifCollectionTypeAttribute('productReceiptLines', Types::Class, classStr(Techno_SLProductReceiptLinesContract)),
+        AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_SLProductReceiptLinesContract))
+    ]
+    public List parmProductReceiptLines(List _productReceiptLines = productReceiptLines)
+    {
+        productReceiptLines = _productReceiptLines;
+        return productReceiptLines;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmAttachment</Name>
+				<Source><![CDATA[
+    [
+        DataMemberAttribute("Attachment"),
+        DataCollection(Types::Class, classStr(Techno_SLProductReceiptAttachmentContract)),
+        AifCollectionTypeAttribute('Attachment', Types::Class, classStr(Techno_SLProductReceiptAttachmentContract)),
+        AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_SLProductReceiptAttachmentContract))
+    ]
+    public List parmAttachment(List _attachment = attachment)
+    {
+        attachment = _attachment;
+        return attachment;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

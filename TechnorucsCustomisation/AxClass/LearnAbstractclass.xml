@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>LearnAbstractclass</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+abstract class LearnAbstractclass 
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>display1</Name>
+				<Source><![CDATA[
+    abstract void display1()
+    {
+        
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>square</Name>
+				<Source><![CDATA[
+    public int square(int a)
+    {
+        return a*a;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

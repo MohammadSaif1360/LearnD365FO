@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_WorkOrderSubmissionRequestLinesContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract class used to receive Work Order submission lines request from Scatterlink.
+/// </summary>
+/// 
+ [DataContract]
+ class Techno_WorkOrderSubmissionRequestLinesContract
+{
+    EntAssetObjectID  asset;
+    EntAssetJobTypeID maintenanceJobType;
+    ItemId               itemId;
+    real                 qty;
+    InventSiteId         site;
+    InventLocationId     warehouse;
+    WMSLocationId        location;
+    guid                 transactionId;
+    List                 financialDimension;
+    str                  financialdimensions;
+   
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmAsset</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the asset associated with the work order line.
+    /// </summary>
+    /// <param name="_asset">The asset record identifier.</param>
+    /// <returns>The asset value.</returns>
+    [DataMemberAttribute("Asset")]
+    public EntAssetObjectID parmAsset(EntAssetObjectID _asset = asset)
+    {
+        asset = _asset;
+        return asset;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmMaintenanceJobType</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the maintenance job type for the work order line.
+    /// </summary>
+    /// <param name="_maintenanceJobType">The maintenance job type identifier.</param>
+    /// <returns>The maintenance job type value.</returns>
+    [DataMemberAttribute("MaintenanceJobType")]
+    public EntAssetJobTypeID parmMaintenanceJobType(EntAssetJobTypeID _maintenanceJobType = maintenanceJobType)
+    {
+        maintenanceJobType = _maintenanceJobType;
+        return maintenanceJobType;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmItemId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the item identifier used in the work order line.
+    /// </summary>
+    /// <param name="_itemId">The item identifier.</param>
+    /// <returns>The item ID value.</returns>
+    [DataMemberAttribute("ItemId")]
+    public str parmItemId(str _itemId = itemId)
+    {
+        itemId = _itemId;
+        return itemId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmQty</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the quantity for the work order line.
+    /// </summary>
+    /// <param name="_qty">The quantity value.</param>
+    /// <returns>The quantity.</returns>
+    [DataMemberAttribute("Qty")]
+    public real parmQty(real _qty = qty)
+    {
+        qty = _qty;
+        return qty;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmSite</Name>
+				<Source><![CDATA[
+    ///<summary>
+    /// Gets or sets the site associated with the work order line.
+    /// </summary>
+    /// <param name="_site">The site identifier.</param>
+    /// <returns>The site value.</returns>
+    [DataMemberAttribute("Site")]
+    public InventSiteId parmSite(InventSiteId _site = site)
+    {
+        site = _site;
+        return site;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmWarehouse</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the warehouse associated with the work order line.
+    /// </summary>
+    /// <param name="_warehouse">The warehouse identifier.</param>
+    /// <returns>The warehouse value.</returns>
+    [DataMemberAttribute("Warehouse")]
+    public InventLocationId parmWarehouse(InventLocationId _warehouse = warehouse)
+    {
+        warehouse = _warehouse;
+        return warehouse;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLocation</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the location within the warehouse.
+    /// </summary>
+    /// <param name="_location">The location identifier.</param>
+    /// <returns>The location value.</returns>
+    [DataMemberAttribute("Location")]
+    public str parmLocation(str _location = location)
+    {
+        location = _location;
+        return location;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmTransactionId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the transaction identifier used for integration tracking.
+    /// </summary>
+    /// <param name="_transactionId">The unique transaction GUID.</param>
+    /// <returns>The transaction identifier.</returns>
+    [DataMemberAttribute("TransactionID")]
+    public guid parmTransactionId(guid _transactionId = transactionId)
+    {
+        transactionId = _transactionId;
+        return transactionId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmFinancialDimension</Name>
+				<Source><![CDATA[
+    [DataMember("FinancialDimension")]
+    public str parmFinancialDimension(str _financialdimension = financialdimensions)
+    {
+        financialdimensions = _financialdimension;
+        return financialdimensions;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmFinancialDimensions</Name>
+				<Source><![CDATA[
+    [DataMember("FinancialDimensions"),
+    DataCollection(Types::Class, classStr(Techno_WorkOrderFinancialDimensions)),
+    AifCollectionTypeAttribute('Lines', Types::Class, classStr(Techno_WorkOrderFinancialDimensions)),
+    AifCollectionTypeAttribute('return', Types::Class, classStr(Techno_WorkOrderFinancialDimensions))]
+    public List parmFinancialDimensions(
+    List _financialDimensions = financialDimension)
+    {
+        financialDimension = _financialDimensions;
+        return financialDimension;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

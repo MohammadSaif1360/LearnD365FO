@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxTableExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>ExpenseJournalLineStaging.TechnorucsCustomisation</Name>
+	<FieldGroupExtensions />
+	<FieldGroups />
+	<FieldModifications />
+	<Fields>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldString">
+			<Name>ValueModel</Name>
+			<AssetClassification>Customer Content</AssetClassification>
+			<ExtendedDataType>AssetBookIdPurchSalesInvent</ExtendedDataType>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldEnum">
+			<Name>TransType</Name>
+			<AssetClassification>Customer Content</AssetClassification>
+			<HelpText>Transaction type</HelpText>
+			<EnumType>AssetTransTypeJournal</EnumType>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldString">
+			<Name>FixedAssetNumber</Name>
+			<AssetClassification>Customer Content</AssetClassification>
+			<ExtendedDataType>AssetId</ExtendedDataType>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldReal">
+			<Name>ConsumptionUnits</Name>
+			<AssetClassification>Customer Content</AssetClassification>
+			<ExtendedDataType>AssetConsumption</ExtendedDataType>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldEnum">
+			<Name>DocumentType</Name>
+			<AssetClassification>Customer Content</AssetClassification>
+			<EnumType>AssetDocumentType_JP</EnumType>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldInt64">
+			<Name>AssetDocumentEntry</Name>
+			<AssetClassification>Customer Content</AssetClassification>
+			<ExtendedDataType>AssetDocumentRecId_JP</ExtendedDataType>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldString">
+			<Name>DocumentId</Name>
+			<AllowEdit>No</AllowEdit>
+			<AssetClassification>System Metadata</AssetClassification>
+			<ExtendedDataType>AssetDocumentId_JP</ExtendedDataType>
+			<Mandatory>Yes</Mandatory>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldReal">
+			<Name>CreditAmountReportingCurrency</Name>
+			<AssetClassification>Customer Content</AssetClassification>
+			<ExtendedDataType>AmountMSTSecondary</ExtendedDataType>
+			<Label>@FixedAssets:FA_TableField_AmountCreditReportingCurrency</Label>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldReal">
+			<Name>DebitAmountReportingCurrency</Name>
+			<AssetClassification>Customer Content</AssetClassification>
+			<ExtendedDataType>AmountMSTSecondary</ExtendedDataType>
+			<Label>@FixedAssets:FA_TableField_AmountDebitReportingCurrency</Label>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldString">
+			<Name>FinTagDisplayValue</Name>
+			<ExtendedDataType>FinTagDisplayValue</ExtendedDataType>
+			<Mandatory>Yes</Mandatory>
+		</AxTableField>
+		<AxTableField xmlns=""
+			i:type="AxTableFieldString">
+			<Name>OffsetFinTagDisplayValue</Name>
+			<ExtendedDataType>FinTagDisplayValue</ExtendedDataType>
+			<Mandatory>Yes</Mandatory>
+		</AxTableField>
+	</Fields>
+	<FullTextIndexes />
+	<Indexes />
+	<Mappings />
+	<PropertyModifications />
+	<RelationExtensions />
+	<RelationModifications />
+	<Relations>
+		<AxTableRelation>
+			<Name>AssetTable</Name>
+			<Cardinality>ZeroMore</Cardinality>
+			<RelatedTable>AssetTable</RelatedTable>
+			<RelatedTableCardinality>ZeroOne</RelatedTableCardinality>
+			<RelationshipType>Association</RelationshipType>
+			<Validate>No</Validate>
+			<Constraints>
+				<AxTableRelationConstraint xmlns=""
+					i:type="AxTableRelationConstraintField">
+					<Name>FixedAssetNumber</Name>
+					<Field>FixedAssetNumber</Field>
+					<RelatedField>AssetId</RelatedField>
+				</AxTableRelationConstraint>
+			</Constraints>
+		</AxTableRelation>
+	</Relations>
+</AxTableExtension>

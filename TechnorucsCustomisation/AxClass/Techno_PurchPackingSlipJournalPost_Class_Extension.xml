@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PurchPackingSlipJournalPost_Class_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Class extension that adds Scatterlink-related logic
+/// to the purchase packing slip posting process.
+/// </summary>
+[ExtensionOf(classStr(PurchPackingSlipJournalPost))]
+final class Techno_PurchPackingSlipJournalPost_Class_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>endPost</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Executes custom logic after the purchase packing slip
+    /// posting process has completed.
+    /// </summary>
+    protected void endPost()
+    {
+        next endPost();
+
+        RecId RECID = this.vendPackingSlipJour.RecId;
+        ProductReceiptId productreceipt = this.vendPackingSlipJour.PackingSlipId;
+        
+        Techno_SLProductReceiptOutboundInsertIntoStaging staging = new
+            Techno_SLProductReceiptOutboundInsertIntoStaging();
+        staging.insertIntoScatterlinkStaging(RECID);
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

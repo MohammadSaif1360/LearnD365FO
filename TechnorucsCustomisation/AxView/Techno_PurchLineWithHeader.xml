@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxView xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>Techno_PurchLineWithHeader</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+public class Techno_PurchLineWithHeader extends common
+{
+
+
+    
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>productName</Name>
+				<Source><![CDATA[
+    /// <summary>
+    ///
+    /// </summary>
+    display Name productName()
+    {
+        InventTable inventTable;
+
+        select firstOnly inventTable
+        where inventTable.ItemId == this.ItemId;
+
+        return inventTable ? inventTable.itemName() : '';
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>procurementCategoryNameComputed</Name>
+				<Source><![CDATA[
+    public static str procurementCategoryNameComputed()
+    {
+        return strFmt(
+        '(SELECT NAME FROM ECORESCATEGORY WHERE RECID = %1)',
+        fieldStr(PurchLine, ProcurementCategory)
+    );
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+	<SubscriberAccessLevel>
+		<Read>Allow</Read>
+	</SubscriberAccessLevel>
+	<FieldGroups>
+		<AxTableFieldGroup>
+			<Name>AutoReport</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoLookup</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoIdentification</Name>
+			<AutoPopulate>Yes</AutoPopulate>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoSummary</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoBrowse</Name>
+			<Fields />
+		</AxTableFieldGroup>
+	</FieldGroups>
+	<Fields>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>PurchStatus</Name>
+			<DataField>PurchStatus</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>PurchId</Name>
+			<DataField>PurchId</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>PriceUnit</Name>
+			<DataField>PriceUnit</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>ItemId</Name>
+			<DataField>ItemId</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>LineNumber</Name>
+			<DataField>LineNumber</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>PurchQty</Name>
+			<DataField>PurchQty</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>PurchPrice</Name>
+			<DataField>PurchPrice</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>PdsCWQty</Name>
+			<DataField>PdsCWQty</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>PdsCWRemainInventFinancial</Name>
+			<DataField>PdsCWRemainInventFinancial</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>OrderAccount</Name>
+			<DataField>OrderAccount</DataField>
+			<DataSource>purchTable</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>InvoiceAccount</Name>
+			<DataField>InvoiceAccount</DataField>
+			<DataSource>purchTable</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>DocumentStatus</Name>
+			<DataField>DocumentStatus</DataField>
+			<DataSource>purchTable</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>DocumentState</Name>
+			<DataField>DocumentState</DataField>
+			<DataSource>purchTable</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>CurrencyCode</Name>
+			<DataField>CurrencyCode</DataField>
+			<DataSource>purchTable</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>PurchaseType</Name>
+			<DataField>PurchaseType</DataField>
+			<DataSource>purchTable</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>LineAmount</Name>
+			<DataField>LineAmount</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>PurchName</Name>
+			<DataField>PurchName</DataField>
+			<DataSource>purchTable</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldComputedString">
+			<Name>ProcurementCategory</Name>
+			<Label>Procurement Category</Label>
+			<ViewMethod>procurementCategoryNameComputed</ViewMethod>
+			<StringSize>1000</StringSize>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>ExternalItemId</Name>
+			<DataField>ExternalItemId</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>DeliveryDate</Name>
+			<DataField>DeliveryDate</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+		<AxViewField xmlns=""
+			i:type="AxViewFieldBound">
+			<Name>Name</Name>
+			<DataField>Name</DataField>
+			<DataSource>purchLine</DataSource>
+		</AxViewField>
+	</Fields>
+	<Indexes />
+	<Mappings />
+	<Relations />
+	<StateMachines />
+	<ViewMetadata>
+		<Name>Metadata</Name>
+		<SourceCode>
+			<Methods />
+		</SourceCode>
+		<DataSources>
+			<AxQuerySimpleRootDataSource>
+				<Name>purchLine</Name>
+				<DynamicFields>Yes</DynamicFields>
+				<Table>purchLine</Table>
+				<DataSources>
+					<AxQuerySimpleEmbeddedDataSource>
+						<Name>purchTable</Name>
+						<DynamicFields>Yes</DynamicFields>
+						<Table>purchTable</Table>
+						<DataSources />
+						<DerivedDataSources />
+						<Fields />
+						<Ranges />
+						<Relations>
+							<AxQuerySimpleDataSourceRelation>
+								<Name>QueryDataSourceRelation1</Name>
+								<Field>PurchId</Field>
+								<JoinDataSource>purchLine</JoinDataSource>
+								<RelatedField>PurchId</RelatedField>
+							</AxQuerySimpleDataSourceRelation>
+						</Relations>
+					</AxQuerySimpleEmbeddedDataSource>
+				</DataSources>
+				<DerivedDataSources />
+				<Fields />
+				<Ranges />
+				<GroupBy />
+				<Having />
+				<OrderBy />
+			</AxQuerySimpleRootDataSource>
+		</DataSources>
+	</ViewMetadata>
+</AxView>
